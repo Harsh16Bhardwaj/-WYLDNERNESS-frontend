@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiChevronDown, FiMenu, FiUser, FiX } from 'react-icons/fi';
+import { FiChevronDown, FiMenu, FiUser, FiX, FiShoppingBag } from 'react-icons/fi';
+import { selectCartItemCount } from '../features/cart/cart-slice';
+import { useCartDrawer } from './cart/CartDrawer';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { fetchNavigation } from '../features/navigation/navigation-slice';
 import { formatMoney } from '../lib/currency';
 
 export function Navbar() {
+  const cartCount = useAppSelector(selectCartItemCount);
+  const { openCart } = useCartDrawer();
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const navigation = useAppSelector((state) => state.navigation);
@@ -149,6 +153,14 @@ export function Navbar() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
+          <button
+            onClick={openCart}
+            aria-label={`Open bag, ${cartCount} items`}
+            className="flex min-h-11 items-center gap-2 text-sm"
+          >
+            <FiShoppingBag size={21} />
+            <span aria-live="polite">{cartCount}</span>
+          </button>
           <Link
             to={user ? '/account/profile' : '/login'}
             className="flex min-h-11 items-center gap-2 text-sm"

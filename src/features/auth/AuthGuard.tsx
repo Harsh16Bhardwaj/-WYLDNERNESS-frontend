@@ -27,14 +27,20 @@ export function AuthGuard({ guest = false }: { guest?: boolean }) {
 
   if (guest && auth.user) {
     return (
-      <Navigate to={safeReturnPath(new URLSearchParams(location.search).get('returnTo'))} replace />
+      <Navigate
+        to={safeReturnPath(
+          new URLSearchParams(location.search).get('redirect') ??
+            new URLSearchParams(location.search).get('returnTo'),
+        )}
+        replace
+      />
     );
   }
 
   if (!guest && !auth.user) {
     return (
       <Navigate
-        to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search + location.hash)}`}
+        to={`/login?redirect=${encodeURIComponent(location.pathname + location.search + location.hash)}`}
         replace
       />
     );

@@ -23,7 +23,14 @@ Optional settings are documented in `.env.example`: `VITE_API_BASE_URL`, `VITE_S
 - URL-driven search and filters, browser-side sorting, debouncing and stale-request protection.
 - Explicit loading, error and empty states; responsive navigation and filter drawer.
 
-Reviews are labelled fictional samples. Cart, checkout and orders are not implemented. Visual browser QA and deployment verification remain outstanding; this is the local assessment implementation.
+- Guest bag with validated localStorage persistence, a shared navbar count, desktop drawer, mobile bar and full cart page.
+- Backend cart quotes, discoverable coupons and explicit price/availability issue handling.
+- Saved addresses, guided COD checkout and idempotent order creation with purchase snapshots.
+- Order confirmation/history/details and persisted simulated tracking with polling and a real manual advance API action.
+
+Reviews and logistics are explicitly fictional. No real payment or shipment occurs. Guest checkout redirects use a validated internal destination and preserve the bag through login, registration and optional onboarding.
+
+Latest local checks: typecheck, **42 tests across seven suites**, and production build passed. Desktop Add to Bag, drawer and cart review were checked in Chrome. The full remaining browser/mobile flow and backend process-restart smoke test are pending. Deployment remains blocked until durable writable backend storage and production cookie/concurrency behavior are verified.
 
 ## Source layout
 
@@ -34,6 +41,9 @@ src/features/auth/             Public session state and form validation
 src/features/preferences/      Explorer choices and presentation mappings
 src/features/navigation/       Remote catalogue navigation state
 src/features/products/         Remote products, URL filters and sorting
+src/features/cart/             Bag state, persistence and current quote lifecycle
+src/features/addresses/        Private saved addresses
+src/features/orders/           Purchase, history and tracking request state
 src/components/                Shared forms, navigation and product/shop UI
 src/layouts/                   Store, account and authentication layouts
 src/lib/                       API client, currency and safe redirects

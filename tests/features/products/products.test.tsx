@@ -13,6 +13,7 @@ import navigationReducer, {
   fetchNavigation,
 } from '../../../src/features/navigation/navigation-slice';
 import authReducer from '../../../src/features/auth/auth-slice';
+import cartReducer from '../../../src/features/cart/cart-slice';
 import { Navbar } from '../../../src/components/Navbar';
 import {
   buildProductQuery,
@@ -519,6 +520,7 @@ it('loads navigation once and supports hover, Escape, outside click and route cl
     reducer: {
       navigation: navigationReducer,
       auth: authReducer,
+      cart: cartReducer,
     },
   });
   render(

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { safeReturnPath } from '../lib/navigation';
 import { FiCompass } from 'react-icons/fi';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import {
@@ -24,6 +25,8 @@ const descriptions = [
 const steps = ['The Pursuit', 'The Elements', 'The Expedition'];
 
 export function ExplorerPage({ edit = false }: { edit?: boolean }) {
+  const [search] = useSearchParams();
+  const returnTo = safeReturnPath(search.get('redirect') ?? search.get('returnTo'));
   // Keep selections local until explicit save, including when moving between steps.
   const { user, error, mutationStatus } = useAppSelector((state) => state.auth);
   const [draft, setDraft] = useState<UserPreferences>(
@@ -53,6 +56,10 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
 
     try {
       await dispatch(savePreferences(draft)).unwrap();
+      if (!edit && returnTo !== '/') {
+        navigate(returnTo, { replace: true });
+        return;
+      }
       setComplete(true);
       window.scrollTo(0, 0);
     } catch {
@@ -66,7 +73,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
 
     try {
       await dispatch(skipOnboarding()).unwrap();
-      navigate('/', { replace: true });
+      navigate(returnTo, { replace: true });
     } catch {
       /* Retain draft so failed saves can be retried. */
     }

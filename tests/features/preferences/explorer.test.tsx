@@ -244,7 +244,7 @@ it('waits for auth initialization before redirecting and preserves the intended 
     store.dispatch(fetchSession.fulfilled(null, 'initial', undefined));
   });
   await screen.findByRole('heading', { name: 'Login destination' });
-  expect(screen.getByText('?returnTo=%2Faccount%2Fpreferences')).toBeDefined();
+  expect(screen.getByText('?redirect=%2Faccount%2Fpreferences')).toBeDefined();
 });
 
 it('does not force completed returning users back into onboarding', async () => {

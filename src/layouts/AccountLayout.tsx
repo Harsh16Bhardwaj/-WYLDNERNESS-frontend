@@ -18,6 +18,12 @@ export function AccountLayout() {
           <NavLink to="/account/preferences" className={active}>
             Explorer preferences
           </NavLink>
+          <NavLink to="/account/orders" className={active} end>
+            Orders
+          </NavLink>
+          <NavLink to="/account/addresses" className={active}>
+            Addresses
+          </NavLink>
         </nav>
         <Link to="/" className="ml-4 hidden text-sm text-muted underline md:inline-block md:mt-8">
           Back to the outside

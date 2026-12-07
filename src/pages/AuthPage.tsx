@@ -20,7 +20,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [search] = useSearchParams();
-  const returnTo = safeReturnPath(search.get('returnTo'));
+  const returnTo = safeReturnPath(search.get('redirect') ?? search.get('returnTo'));
   const state = location.state as {
     registered?: boolean;
     reset?: boolean;
@@ -103,13 +103,15 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         body: JSON.stringify(payload),
       });
       dispatch(sessionReceived(user));
-      navigate(registerMode ? '/onboarding' : returnTo, { replace: true });
+      const onboarding =
+        returnTo === '/' ? '/onboarding' : `/onboarding?redirect=${encodeURIComponent(returnTo)}`;
+      navigate(registerMode ? onboarding : returnTo, { replace: true });
     } catch (error) {
       dispatch(authFailed(toApiError(error)));
     }
   };
 
-  const otherPath = `${registerMode ? '/login' : '/register'}?returnTo=${encodeURIComponent(returnTo)}`;
+  const otherPath = `${registerMode ? '/login' : '/register'}?redirect=${encodeURIComponent(returnTo)}`;
   const idleLabel = registerMode ? 'Create account' : 'Sign in';
   const pendingLabel = registerMode ? 'Creating your account…' : 'Signing in…';
 

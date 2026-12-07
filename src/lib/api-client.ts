@@ -16,6 +16,7 @@ export class ApiRequestError extends Error {
   constructor(
     public readonly details: ApiError,
     public readonly status: number,
+    public readonly data?: unknown,
   ) {
     super(details.message);
   }
@@ -62,6 +63,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
             message: 'Something went wrong. Please try again.',
           },
       response.status,
+      body?.data,
     );
   }
 

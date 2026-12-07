@@ -99,7 +99,16 @@ export const fetchCategories = createAsyncThunk<
 const slice = createSlice({
   name: 'products',
   initialState,
-  reducers: {},
+  reducers: {
+    invalidateProductStock(state) {
+      state.listStatus = 'idle';
+      state.detailStatus = 'idle';
+      state.categoriesStatus = 'idle';
+      state.selectedProduct = null;
+      state.currentListRequestId = null;
+      state.currentDetailRequestId = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchCategories.pending, (state) => {
@@ -198,3 +207,4 @@ export const selectProductsLoading = (state: { products: ProductsState }) =>
 export const selectProductsError = (state: { products: ProductsState }) => state.products.listError;
 
 export default slice.reducer;
+export const { invalidateProductStock } = slice.actions;

@@ -5,18 +5,37 @@ import { GuestRoute, ProtectedRoute } from '../features/auth/AuthGuard';
 import { lazy } from 'react';
 import { HelpPage } from '../pages/HelpPage';
 import { HomePage } from '../pages/HomePage';
-import { AuthPage } from '../pages/AuthPage';
-import { ProfilePage } from '../pages/ProfilePage';
 import { PageState } from '../components/PageState';
-import { RecoveryPage } from '../pages/RecoveryPage';
-import { ExplorerPage } from '../pages/ExplorerPage';
 import { AccountLayout } from '../layouts/AccountLayout';
+
+const AuthPage = lazy(() => import('../pages/AuthPage').then(module => ({ default: module.AuthPage })));
+const ProfilePage = lazy(() => import('../pages/ProfilePage').then(module => ({ default: module.ProfilePage })));
+const RecoveryPage = lazy(() => import('../pages/RecoveryPage').then(module => ({ default: module.RecoveryPage })));
+const ExplorerPage = lazy(() => import('../pages/ExplorerPage').then(module => ({ default: module.ExplorerPage })));
 
 const ShopPage = lazy(() =>
   import('../pages/ShopPage').then((module) => ({ default: module.ShopPage })),
 );
 const ProductPage = lazy(() =>
   import('../pages/ProductPage').then((module) => ({ default: module.ProductPage })),
+);
+const CartPage = lazy(() =>
+  import('../pages/CartPage').then((module) => ({ default: module.CartPage })),
+);
+const CheckoutPage = lazy(() =>
+  import('../pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })),
+);
+const AddressesPage = lazy(() =>
+  import('../pages/AddressesPage').then((module) => ({ default: module.AddressesPage })),
+);
+const OrdersPage = lazy(() =>
+  import('../pages/OrdersPage').then((module) => ({ default: module.OrdersPage })),
+);
+const OrderPage = lazy(() =>
+  import('../pages/OrdersPage').then((module) => ({ default: module.OrderPage })),
+);
+const TrackingPage = lazy(() =>
+  import('../pages/TrackingPage').then((module) => ({ default: module.TrackingPage })),
 );
 
 export const router = createBrowserRouter([
@@ -26,6 +45,10 @@ export const router = createBrowserRouter([
       <PageState title="Something went off trail" message="Please reload the page and try again." />
     ),
     children: [
+      {
+        path: '/cart',
+        element: <CartPage />,
+      },
       {
         path: '/',
         element: <HomePage />,
@@ -80,12 +103,36 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           {
+            path: '/checkout',
+            element: <CheckoutPage />,
+          },
+          {
+            path: '/order-success/:orderId',
+            element: <OrderPage success />,
+          },
+          {
+            path: '/track/:trackingId',
+            element: <TrackingPage />,
+          },
+          {
             path: '/profile',
             element: <Navigate to="/account/profile" replace />,
           },
           {
             element: <AccountLayout />,
             children: [
+              {
+                path: '/account/orders',
+                element: <OrdersPage />,
+              },
+              {
+                path: '/account/orders/:orderId',
+                element: <OrderPage />,
+              },
+              {
+                path: '/account/addresses',
+                element: <AddressesPage />,
+              },
               {
                 path: '/account/profile',
                 element: <ProfilePage />,

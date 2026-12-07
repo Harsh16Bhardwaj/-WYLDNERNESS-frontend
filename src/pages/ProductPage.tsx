@@ -6,6 +6,9 @@ import { fetchProduct } from '../features/products/products-slice';
 import type { ProductDetail, ReviewsResponse } from '../features/products/types';
 import { GearImage, ProductPrice, ProductRating } from '../components/products/ProductCard';
 import { apiRequest, toApiError } from '../lib/api-client';
+import { addItem } from '../features/cart/cart-slice';
+import { useCartDrawer } from '../components/cart/CartDrawer';
+import { QuantitySelector } from '../components/cart/CartItems';
 
 function readable(value: unknown): string {
   if (Array.isArray(value)) {
@@ -137,6 +140,9 @@ export function ProductExperience({
   product: ProductDetail;
   preferredVariant?: string | null;
 }) {
+  const dispatch = useAppDispatch();
+  const { openCart } = useCartDrawer();
+  const [quantity, setQuantity] = useState(1);
   const initial =
     product.variants.find((variant) => variant.id === preferredVariant) ??
     product.variants.find((variant) => variant.id === product.defaultVariantId) ??
@@ -155,6 +161,7 @@ export function ProductExperience({
     .filter((item) => product.relatedProductIds.includes(item.id));
 
   function changeColor(value: string) {
+    setQuantity(1);
     const next = product.variants.filter((variant) => variant.options.color === value);
     setColor(value);
     setImageIndex(0);
@@ -165,6 +172,29 @@ export function ProductExperience({
     }
 
     setSize(next.length === 1 ? next[0]!.options.size : '');
+  }
+
+  function addToBag() {
+    if (!selected || selected.maxOrderQuantity < 1) {
+      return;
+    }
+    dispatch(
+      addItem({
+        productId: product.id,
+        variantId: selected.id,
+        sku: selected.sku,
+        slug: product.slug,
+        name: product.name,
+        color: selected.options.color,
+        size: selected.options.size,
+        imageUrl: selected.primaryImageUrl,
+        priceMinor: selected.priceMinor,
+        compareAtPriceMinor: selected.compareAtPriceMinor,
+        quantity,
+        maxOrderQuantity: selected.maxOrderQuantity,
+      }),
+    );
+    openCart();
   }
 
   return (
@@ -259,7 +289,10 @@ export function ProductExperience({
               {variants.map((variant) => (
                 <button
                   key={variant.id}
-                  onClick={() => setSize(variant.options.size)}
+                  onClick={() => {
+                    setSize(variant.options.size);
+                    setQuantity(1);
+                  }}
                   aria-pressed={size === variant.options.size}
                   aria-label={`${variant.options.size}${variant.availableStock === 0 ? ', sold out' : ''}`}
                   className={`min-h-11 min-w-12 border px-4 py-2 text-sm ${size === variant.options.size ? 'border-pine bg-pine text-white' : 'border-control bg-white'} ${variant.availableStock === 0 ? 'line-through opacity-60' : ''}`}
@@ -269,9 +302,29 @@ export function ProductExperience({
               ))}
             </div>
             <p className="mt-2 text-xs text-muted">
-              Sold-out options can be viewed. Purchasing is not available in this sprint.
+              Sold-out options can be viewed. Choose an available variant to add it to your bag.
             </p>
           </fieldset>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {selected && selected.maxOrderQuantity > 0 && (
+              <QuantitySelector
+                value={quantity}
+                maximum={selected.maxOrderQuantity}
+                change={setQuantity}
+              />
+            )}
+            <button
+              className="button-primary min-w-44 flex-1"
+              disabled={!selected || selected.maxOrderQuantity < 1}
+              onClick={addToBag}
+            >
+              {!selected
+                ? 'Choose a size'
+                : selected.maxOrderQuantity < 1
+                  ? 'Sold out'
+                  : 'Add to Bag'}
+            </button>
+          </div>
           <div aria-live="polite" className="mt-6 border-y border-line py-5">
             {selected ? (
               <>
@@ -356,7 +409,8 @@ export function ProductExperience({
             <p className="mt-4 text-sm leading-relaxed text-muted">
               Demo policy: dispatch in {product.shipping.dispatchDays.join('–')} days; returns
               within {product.shipping.returnDays} days; warranty {product.shipping.warrantyMonths}{' '}
-              months. No orders or fulfilment are offered yet.
+              months. Orders use simulated delivery tracking; no actual courier or physical
+              fulfilment is connected.
             </p>
             <p className="mt-3 text-sm text-muted">
               Conditions: {product.personalization.conditions.join(', ')}.
