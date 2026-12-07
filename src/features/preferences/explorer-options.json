@@ -1,0 +1,215 @@
+{
+  "activities": [
+    {
+      "label": "Hiking",
+      "values": [
+        "hiking",
+        "day-hiking",
+        "hill-walking"
+      ],
+      "icon": "hiking"
+    },
+    {
+      "label": "Mountain trekking",
+      "values": [
+        "trekking",
+        "short-trekking",
+        "multi-day-trekking"
+      ],
+      "icon": "mountain"
+    },
+    {
+      "label": "Camping",
+      "values": [
+        "camping",
+        "car-camping",
+        "group-camping",
+        "lightweight-camping",
+        "basecamp",
+        "camp-leisure"
+      ],
+      "icon": "camp"
+    },
+    {
+      "label": "Winter adventures",
+      "values": [
+        "winter-trekking",
+        "cold-weather-travel"
+      ],
+      "icon": "winter"
+    },
+    {
+      "label": "Travel & everyday",
+      "values": [
+        "travel",
+        "everyday"
+      ],
+      "icon": "travel"
+    },
+    {
+      "label": "Backpacking",
+      "values": [
+        "backpacking"
+      ],
+      "icon": "backpack"
+    },
+    {
+      "label": "Trail running",
+      "values": [
+        "trail-running"
+      ],
+      "icon": "running"
+    },
+    {
+      "label": "Cycling adventures",
+      "values": [
+        "bikepacking"
+      ],
+      "icon": "cycling"
+    }
+  ],
+  "conditions": [
+    {
+      "label": "Cold & snowy",
+      "values": [
+        "cold"
+      ],
+      "icon": "winter"
+    },
+    {
+      "label": "Rain & wet trails",
+      "values": [
+        "rain",
+        "wet"
+      ],
+      "icon": "rain"
+    },
+    {
+      "label": "Pleasant & cool",
+      "values": [
+        "cool",
+        "mild"
+      ],
+      "icon": "cloud"
+    },
+    {
+      "label": "Warm & sunny",
+      "values": [
+        "warm",
+        "sunny",
+        "dry"
+      ],
+      "icon": "sun"
+    },
+    {
+      "label": "Windy ridges",
+      "values": [
+        "wind"
+      ],
+      "icon": "wind"
+    },
+    {
+      "label": "Rocky terrain",
+      "values": [
+        "rocky"
+      ],
+      "icon": "mountain"
+    }
+  ],
+  "seasons": [
+    {
+      "label": "Spring",
+      "values": [
+        "spring"
+      ]
+    },
+    {
+      "label": "Summer",
+      "values": [
+        "summer"
+      ]
+    },
+    {
+      "label": "Monsoon",
+      "values": [
+        "monsoon"
+      ]
+    },
+    {
+      "label": "Autumn",
+      "values": [
+        "autumn"
+      ]
+    },
+    {
+      "label": "Winter",
+      "values": [
+        "winter"
+      ]
+    }
+  ],
+  "tripDuration": [
+    {
+      "label": "Day trips",
+      "values": [
+        "day"
+      ]
+    },
+    {
+      "label": "Overnight",
+      "values": [
+        "overnight"
+      ]
+    },
+    {
+      "label": "Multi-day",
+      "values": [
+        "multi-day"
+      ]
+    }
+  ],
+  "experienceLevel": [
+    {
+      "label": "Just getting started",
+      "value": "beginner"
+    },
+    {
+      "label": "Occasional explorer",
+      "value": "occasional"
+    },
+    {
+      "label": "Regular trekker",
+      "value": "regular"
+    },
+    {
+      "label": "Seasoned adventurer",
+      "value": "experienced"
+    }
+  ],
+  "collectionGroups": [
+    {
+      "label": "WEAR",
+      "values": [
+        "wear"
+      ],
+      "productId": "wyld-01",
+      "image": "/brand/explorer/wear.webp"
+    },
+    {
+      "label": "CARRY",
+      "values": [
+        "carry"
+      ],
+      "productId": "wyld-07",
+      "image": "/brand/explorer/carry.webp"
+    },
+    {
+      "label": "DWELL",
+      "values": [
+        "dwell"
+      ],
+      "productId": "wyld-13",
+      "image": "/brand/explorer/dwell.webp"
+    }
+  ]
+}

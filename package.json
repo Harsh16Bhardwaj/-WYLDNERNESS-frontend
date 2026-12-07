@@ -1,0 +1,43 @@
+{
+  "name": "wylderness",
+  "version": "0.1.0",
+  "description": "WYLDERNESS outdoor store frontend",
+  "scripts": {
+    "dev": "vite --host localhost",
+    "typecheck": "tsc --noEmit -p tests/tsconfig.json",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host localhost",
+    "test": "vitest run --config tests/vitest.config.ts",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "type": "module",
+  "dependencies": {
+    "@formkit/auto-animate": "^0.11.0",
+    "@number-flow/react": "^0.6.2",
+    "@reduxjs/toolkit": "^2.16.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "react-redux": "^9.3.1",
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^29.1.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  }
+}

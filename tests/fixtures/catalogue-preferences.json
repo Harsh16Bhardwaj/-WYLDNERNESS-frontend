@@ -1,0 +1,47 @@
+{
+  "activities": [
+    "backpacking",
+    "basecamp",
+    "bikepacking",
+    "camp-leisure",
+    "camping",
+    "car-camping",
+    "cold-weather-travel",
+    "day-hiking",
+    "everyday",
+    "group-camping",
+    "hiking",
+    "hill-walking",
+    "lightweight-camping",
+    "multi-day-trekking",
+    "short-trekking",
+    "trail-running",
+    "travel",
+    "trekking",
+    "winter-trekking"
+  ],
+  "conditions": [
+    "cold",
+    "cool",
+    "dry",
+    "mild",
+    "rain",
+    "rocky",
+    "sunny",
+    "warm",
+    "wet",
+    "wind"
+  ],
+  "seasons": [
+    "autumn",
+    "monsoon",
+    "spring",
+    "summer",
+    "winter"
+  ],
+  "tripDuration": [
+    "day",
+    "multi-day",
+    "overnight"
+  ]
+}

@@ -1,0 +1,116 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { RootLayout } from '../layouts/RootLayout';
+import { AuthLayout } from '../layouts/AuthLayout';
+import { GuestRoute, ProtectedRoute } from '../features/auth/AuthGuard';
+import { lazy } from 'react';
+import { HelpPage } from '../pages/HelpPage';
+import { HomePage } from '../pages/HomePage';
+import { AuthPage } from '../pages/AuthPage';
+import { ProfilePage } from '../pages/ProfilePage';
+import { PageState } from '../components/PageState';
+import { RecoveryPage } from '../pages/RecoveryPage';
+import { ExplorerPage } from '../pages/ExplorerPage';
+import { AccountLayout } from '../layouts/AccountLayout';
+
+const ShopPage = lazy(() =>
+  import('../pages/ShopPage').then((module) => ({ default: module.ShopPage })),
+);
+const ProductPage = lazy(() =>
+  import('../pages/ProductPage').then((module) => ({ default: module.ProductPage })),
+);
+
+export const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    errorElement: (
+      <PageState title="Something went off trail" message="Please reload the page and try again." />
+    ),
+    children: [
+      {
+        path: '/',
+        element: <HomePage />,
+      },
+      {
+        path: '/shop',
+        element: <ShopPage />,
+      },
+      {
+        path: '/shop/:group',
+        element: <ShopPage />,
+      },
+      {
+        path: '/shop/:group/:category',
+        element: <ShopPage />,
+      },
+      {
+        path: '/product/:slug',
+        element: <ProductPage />,
+      },
+      {
+        path: '/help',
+        element: <HelpPage />,
+      },
+      {
+        element: <GuestRoute />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              {
+                path: '/login',
+                element: <AuthPage key="login" mode="login" />,
+              },
+              {
+                path: '/register',
+                element: <AuthPage key="register" mode="register" />,
+              },
+              {
+                path: '/forgot-password',
+                element: <RecoveryPage key="forgot" />,
+              },
+              {
+                path: '/reset-password',
+                element: <RecoveryPage key="reset" reset />,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: '/profile',
+            element: <Navigate to="/account/profile" replace />,
+          },
+          {
+            element: <AccountLayout />,
+            children: [
+              {
+                path: '/account/profile',
+                element: <ProfilePage />,
+              },
+              {
+                path: '/account/preferences',
+                element: <ExplorerPage key="preferences" edit />,
+              },
+            ],
+          },
+          {
+            path: '/onboarding',
+            element: <ExplorerPage key="onboarding" />,
+          },
+        ],
+      },
+      {
+        path: '*',
+        element: (
+          <PageState
+            title="A little off the trail."
+            message="We couldn’t find that page. Let’s head back."
+          />
+        ),
+      },
+    ],
+  },
+]);
