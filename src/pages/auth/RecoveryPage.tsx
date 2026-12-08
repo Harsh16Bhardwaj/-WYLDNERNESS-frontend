@@ -21,7 +21,7 @@ export function RecoveryPage({ reset = false }: { reset?: boolean }) {
   const [message, setMessage] = useState('');
   const [cooldown, setCooldown] = useState(context?.cooldown ?? 0);
   useEffect(() => {
-    document.title = `${reset ? 'A fresh start' : 'Password recovery'} — WYLDERNESS`;
+    document.title = `${reset ? 'A fresh start' : 'Password recovery'} | WYLDERNESS`;
   }, [reset]);
   useEffect(() => {
     if (!cooldown) {

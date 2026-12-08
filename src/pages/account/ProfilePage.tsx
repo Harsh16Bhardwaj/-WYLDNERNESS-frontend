@@ -35,7 +35,7 @@ export function ProfilePage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    document.title = "Your account — WYLDERNESS";
+    document.title = "Your account | WYLDERNESS";
   }, []);
 
   if (!user) {

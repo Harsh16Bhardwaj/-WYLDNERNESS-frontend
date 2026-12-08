@@ -53,7 +53,7 @@ export function ChecklistPage() {
   const neededGear = items.filter((item) => item.productSlug && !item.packed && !item.owned);
 
   useEffect(() => {
-    document.title = 'Trek packing checklist — WYLDERNESS';
+    document.title = 'Trek packing checklist | WYLDERNESS';
   }, []);
 
   useEffect(() => {

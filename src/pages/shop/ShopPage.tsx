@@ -71,7 +71,7 @@ export function ShopPage() {
     }
   }, [allIds]);
   useEffect(() => {
-    document.title = `${currentCategory?.name ?? group?.toUpperCase() ?? 'Shop Gear'} — WYLDERNESS`;
+    document.title = `${currentCategory?.name ?? group?.toUpperCase() ?? 'Shop Gear'} | WYLDERNESS`;
   }, [currentCategory?.name, group]);
   useEffect(() => {
     if (ready && clean !== params.toString()) {

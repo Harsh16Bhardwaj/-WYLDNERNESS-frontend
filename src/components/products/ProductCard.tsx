@@ -29,7 +29,7 @@ export function GearImage({
   return failed ? (
     <div
       role="img"
-      aria-label={`${alt} — image unavailable`}
+      aria-label={`${alt} | image unavailable`}
       className={`flex flex-col items-center justify-center gap-2 bg-[#eeeee7] p-4 text-[#b9bfb2] ${className}`}
     >
       <RidgeMark className="h-7 w-8" strokeWidth={5} />
@@ -168,7 +168,7 @@ function QuickAdd({ product, color }: { product: ProductSummary; color: string }
           <option value="">Choose size / capacity</option>
           {variants.map((variant) => (
             <option key={variant.id} value={variant.id}>
-              {variant.options.size} — {formatMoney(variant.priceMinor)}
+              {variant.options.size} | {formatMoney(variant.priceMinor)}
             </option>
           ))}
         </select>

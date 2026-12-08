@@ -39,7 +39,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   useEffect(() => {
     dispatch(clearAuthError());
-    document.title = `${registerMode ? 'Create account' : 'Sign in'} — WYLDERNESS`;
+    document.title = `${registerMode ? 'Create account' : 'Sign in'} | WYLDERNESS`;
   }, [dispatch, registerMode]);
   useEffect(() => {
     if (error) {

@@ -40,7 +40,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
   const pending = mutationStatus === 'loading';
   useEffect(() => {
     dispatch(clearAuthError());
-    document.title = `${edit ? 'Explorer preferences' : 'Find your wild'} — WYLDERNESS`;
+    document.title = `${edit ? 'Explorer preferences' : 'Find your wild'} | WYLDERNESS`;
   }, [dispatch, edit]);
   const toggle = (
     key: 'activities' | 'conditions' | 'seasons' | 'tripDuration' | 'collectionGroups',

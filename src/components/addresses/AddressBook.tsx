@@ -19,7 +19,7 @@ export function AddressText({ address }: { address: AddressSnapshot | Address })
       {address.addressLine2 ? `, ${address.addressLine2}` : ''}
       {address.landmark ? `, ${address.landmark}` : ''}
       <br />
-      {address.city}, {address.state} — {address.postalCode}
+      {address.city}, {address.state} | {address.postalCode}
       <br />
       India · {address.phone}
     </address>

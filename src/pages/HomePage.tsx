@@ -155,7 +155,7 @@ export function HomePage() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    document.title = 'WYLDERNESS — Outdoor gear for the long way round';
+    document.title = 'WYLDERNESS | Outdoor gear for the long way round';
   }, []);
 
   useEffect(() => {

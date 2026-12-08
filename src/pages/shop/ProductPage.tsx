@@ -747,7 +747,7 @@ export function ProductPage() {
     return () => request.abort();
   }, [dispatch, slug, retry]);
   useEffect(() => {
-    document.title = `${selectedProduct?.slug === slug ? selectedProduct.name : 'Explore Gear'} — WYLDERNESS`;
+    document.title = `${selectedProduct?.slug === slug ? selectedProduct.name : 'Explore Gear'} | WYLDERNESS`;
   }, [selectedProduct, slug]);
   if (detailError) {
     return (
