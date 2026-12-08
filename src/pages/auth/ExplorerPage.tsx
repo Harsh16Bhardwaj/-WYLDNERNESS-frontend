@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { safeReturnPath } from '../lib/navigation';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { safeReturnPath } from '../../lib/navigation';
 import { FiCompass } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import {
   clearAuthError,
   savePreferences,
   skipOnboarding,
   type UserPreferences,
-} from '../features/auth/auth-slice';
+} from '../../redux/slices/auth-slice';
 import {
   explorerOptions as options,
   emptyPreferences,
   toggleValues,
-} from '../features/preferences/options';
-import { PreferenceGroup } from '../features/preferences/PreferenceGroup';
+} from '../../features/preferences/options';
+import { PreferenceGroup } from '../../features/preferences/PreferenceGroup';
 
 const headings = ['Find your wild.', 'Beyond the forecast.', 'Make it your expedition.'];
 const descriptions = [
@@ -29,6 +29,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
   const returnTo = safeReturnPath(search.get('redirect') ?? search.get('returnTo'));
   // Keep selections local until explicit save, including when moving between steps.
   const { user, error, mutationStatus } = useAppSelector((state) => state.auth);
+  const [wasPendingOnEntry] = useState(user?.onboardingStatus === 'pending');
   const [draft, setDraft] = useState<UserPreferences>(
     () => user?.preferences ?? emptyPreferences(),
   );
@@ -79,6 +80,12 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
     }
   };
 
+  // Saving changes the shared user before the completion screen is ready.
+  // Only skip this wizard when it was already finished before this visit.
+  if (!edit && !wasPendingOnEntry && user?.onboardingStatus !== 'pending') {
+    return <Navigate to={returnTo.startsWith('/onboarding') ? '/' : returnTo} replace />;
+  }
+
   if (complete) {
     return (
       <section className="completion-photo relative mx-3 my-6 overflow-hidden bg-ink px-6 py-24 text-center text-white sm:mx-6 sm:py-32">
@@ -117,8 +124,8 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
             Make room for a little more outside.
           </h2>
           <p className="mb-7 mt-5 text-base leading-relaxed text-muted">
-            A few interests, a few possibilities. Settle into your own way of exploring. You can
-            change all of this later.
+            A few interests, a few possibilities. Settle into your own way of exploring. You
+            can change all of this later.
           </p>
           <img
             src="/editorial/mountains.jpg"
@@ -238,7 +245,8 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
                         onChange={() =>
                           setDraft((current) => ({
                             ...current,
-                            experienceLevel: option.value as UserPreferences['experienceLevel'],
+                            experienceLevel:
+                              option.value as UserPreferences['experienceLevel'],
                           }))
                         }
                       />

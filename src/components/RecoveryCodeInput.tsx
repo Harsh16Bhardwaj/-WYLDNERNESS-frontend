@@ -50,7 +50,7 @@ export function RecoveryCodeInput({
               const code = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
 
               if (code) {
-                onChange(Array.from({ length: 6 }, (_, i) => code[i] ?? ''));
+                onChange(Array.from({ length: 6 }, (item, index) => code[index] ?? ''));
                 inputs.current[Math.min(code.length, 5)]?.focus();
               }
             }}

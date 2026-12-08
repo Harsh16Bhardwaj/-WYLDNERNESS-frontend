@@ -114,7 +114,9 @@ export function CategoryNavigation({
                 <img src="/brand/icon-flat.svg" alt="" className="w-14 brightness-0" />
               )}
             </div>
-            <span className="block font-display text-sm font-bold sm:text-base">{item.name}</span>
+            <span className="block font-display text-sm font-bold sm:text-base">
+              {item.name}
+            </span>
             <span className="text-xs text-muted">{item.productCount} pieces</span>
           </Link>
         ))}
@@ -210,7 +212,9 @@ export function FilterSidebar({ metadata, category, params, update }: FiltersPro
                 min="0"
                 step="0.01"
                 defaultValue={params.get('minPrice') ?? ''}
-                placeholder={String(Math.floor(metadata.filterOptions.priceRangeMinor.min / 100))}
+                placeholder={String(
+                  Math.floor(metadata.filterOptions.priceRangeMinor.min / 100),
+                )}
                 className="mt-1 w-full border border-control bg-white p-2 text-sm text-ink"
               />
             </label>
@@ -223,7 +227,9 @@ export function FilterSidebar({ metadata, category, params, update }: FiltersPro
                 min="0"
                 step="0.01"
                 defaultValue={params.get('maxPrice') ?? ''}
-                placeholder={String(Math.ceil(metadata.filterOptions.priceRangeMinor.max / 100))}
+                placeholder={String(
+                  Math.ceil(metadata.filterOptions.priceRangeMinor.max / 100),
+                )}
                 className="mt-1 w-full border border-control bg-white p-2 text-sm text-ink"
               />
             </label>
@@ -278,7 +284,9 @@ export function FilterSidebar({ metadata, category, params, update }: FiltersPro
               <input
                 type="checkbox"
                 className="mt-1"
-                checked={option.values.some((value) => params.getAll('activity').includes(value))}
+                checked={option.values.some((value) =>
+                  params.getAll('activity').includes(value),
+                )}
                 onChange={() => update(toggleQueryValues(params, 'activity', option.values))}
               />
               {option.label}
@@ -409,14 +417,20 @@ export function ActiveFilterChips({
     }
 
     if (key === 'color') {
-      return metadata.filterOptions.colors.find((color) => color.value === value)?.label ?? value;
+      return (
+        metadata.filterOptions.colors.find((color) => color.value === value)?.label ?? value
+      );
     }
 
     return value.replaceAll('-', ' ');
   }
 
   return (
-    <div ref={parent} className="flex flex-wrap items-center gap-2" aria-label="Applied filters">
+    <div
+      ref={parent}
+      className="flex flex-wrap items-center gap-2"
+      aria-label="Applied filters"
+    >
       {entries.map(({ key, value, values }) => (
         <button
           key={`${key}:${value}`}

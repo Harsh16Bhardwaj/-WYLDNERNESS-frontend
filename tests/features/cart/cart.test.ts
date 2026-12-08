@@ -11,9 +11,9 @@ import reducer, {
   selectCartItemCount,
   selectCartSubtotal,
   selectCartProductSavings,
-} from '../../../src/features/cart/cart-slice';
+} from '../../../src/redux/slices/cart-slice';
 import { loadCart, saveCart, cartStorageKey } from '../../../src/features/cart/storage';
-import { sessionReceived, logout } from '../../../src/features/auth/auth-slice';
+import { sessionReceived, logout } from '../../../src/redux/slices/auth-slice';
 import { cartItem, cartQuote, shopper } from '../../fixtures/commerce';
 
 afterEach(() => localStorage.clear());

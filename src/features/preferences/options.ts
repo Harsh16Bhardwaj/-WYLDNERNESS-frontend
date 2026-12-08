@@ -1,5 +1,5 @@
 import configuration from './explorer-options.json';
-import type { UserPreferences } from '../auth/auth-slice';
+import type { UserPreferences } from '../../redux/slices/auth-slice';
 
 export const explorerOptions = configuration;
 

@@ -1,8 +1,8 @@
 import { createAsyncThunk, createSlice, isAnyOf } from '@reduxjs/toolkit';
 import { apiRequest, toApiError, type ApiError } from '../../lib/api-client';
-import { beginAuth, fetchSession, logout, sessionReceived } from '../auth/auth-slice';
-import type { Address, AddressInput } from './types';
-import type { RequestStatus } from '../products/types';
+import { beginAuth, fetchSession, logout, sessionReceived } from './auth-slice';
+import type { Address, AddressInput } from '../../features/addresses/types';
+import type { RequestStatus } from '../../features/products/types';
 
 interface AddressesState {
   items: Address[];
@@ -22,36 +22,34 @@ const initialState: AddressesState = {
   mutationRequestId: null,
 };
 
-export const fetchAddresses = createAsyncThunk<
-  Address[],
-  void,
-  {
-    rejectValue: ApiError;
-  }
->('addresses/list', async (_, { signal, rejectWithValue }) => {
-  try {
-    return await apiRequest('/users/me/addresses', { signal });
-  } catch (error) {
-    return rejectWithValue(toApiError(error));
-  }
-});
+interface AddressRequestConfig {
+  rejectValue: ApiError;
+}
 
-export const addAddress = createAsyncThunk<
-  Address,
-  AddressInput,
-  {
-    rejectValue: ApiError;
-  }
->('addresses/add', async (input, { rejectWithValue }) => {
-  try {
-    return await apiRequest('/users/me/addresses', {
-      method: 'POST',
-      body: JSON.stringify(input),
-    });
-  } catch (error) {
-    return rejectWithValue(toApiError(error));
-  }
-});
+export const fetchAddresses = createAsyncThunk<Address[], void, AddressRequestConfig>(
+  'addresses/list',
+  async (input, { signal, rejectWithValue }) => {
+    try {
+      return await apiRequest('/users/me/addresses', { signal });
+    } catch (error) {
+      return rejectWithValue(toApiError(error));
+    }
+  },
+);
+
+export const addAddress = createAsyncThunk<Address, AddressInput, AddressRequestConfig>(
+  'addresses/add',
+  async (input, { rejectWithValue }) => {
+    try {
+      return await apiRequest('/users/me/addresses', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    } catch (error) {
+      return rejectWithValue(toApiError(error));
+    }
+  },
+);
 
 export const updateAddress = createAsyncThunk<
   Address,
@@ -59,9 +57,7 @@ export const updateAddress = createAsyncThunk<
     id: string;
     input: Partial<AddressInput>;
   },
-  {
-    rejectValue: ApiError;
-  }
+  AddressRequestConfig
 >('addresses/update', async ({ id, input }, { rejectWithValue }) => {
   try {
     return await apiRequest(`/users/me/addresses/${encodeURIComponent(id)}`, {
@@ -73,23 +69,21 @@ export const updateAddress = createAsyncThunk<
   }
 });
 
-export const deleteAddress = createAsyncThunk<
-  string,
-  string,
-  {
-    rejectValue: ApiError;
-  }
->('addresses/delete', async (id, { rejectWithValue }) => {
-  try {
-    await apiRequest(`/users/me/addresses/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-      body: '{}',
-    });
-    return id;
-  } catch (error) {
-    return rejectWithValue(toApiError(error));
-  }
-});
+export const deleteAddress = createAsyncThunk<string, string, AddressRequestConfig>(
+  'addresses/delete',
+  async (id, { rejectWithValue }) => {
+    try {
+      await apiRequest(`/users/me/addresses/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        body: '{}',
+      });
+
+      return id;
+    } catch (error) {
+      return rejectWithValue(toApiError(error));
+    }
+  },
+);
 
 const slice = createSlice({
   name: 'addresses',
@@ -122,7 +116,9 @@ const slice = createSlice({
         if (state.mutationRequestId !== action.meta.requestId) {
           return;
         }
-        const wasDefault = state.items.find((address) => address.id === action.payload)?.isDefault;
+        const wasDefault = state.items.find(
+          (address) => address.id === action.payload,
+        )?.isDefault;
         state.items = state.items.filter((address) => address.id !== action.payload);
         if (wasDefault && state.items[0]) {
           state.items[0].isDefault = true;

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FiMinus, FiPlus, FiTrash2 } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { removeItem, setQuantity } from '../../features/cart/cart-slice';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { removeItem, setQuantity } from '../../redux/slices/cart-slice';
 import { GearImage, ProductPrice } from '../products/ProductCard';
 import { formatMoney } from '../../lib/currency';
 
@@ -60,7 +60,8 @@ export function CartItems({
     <ul className="divide-y divide-line">
       {items.map((item) => {
         const current = quote?.items.find((line) => line.variantId === item.variantId);
-        const issues = quote?.issues.filter((issue) => issue.variantId === item.variantId) ?? [];
+        const issues =
+          quote?.issues.filter((issue) => issue.variantId === item.variantId) ?? [];
         const changed = current && current.unitPriceMinor !== item.priceMinor;
         return (
           <li
@@ -92,12 +93,15 @@ export function CartItems({
                 <ProductPrice
                   price={current?.unitPriceMinor ?? item.priceMinor}
                   reference={
-                    current?.originalUnitPriceMinor ?? item.compareAtPriceMinor ?? item.priceMinor
+                    current?.originalUnitPriceMinor ??
+                    item.compareAtPriceMinor ??
+                    item.priceMinor
                   }
                 />
                 {changed && (
                   <p className="mt-2 text-xs text-clay">
-                    Price changed from {formatMoney(item.priceMinor)}. Review the new price below.
+                    Price changed from {formatMoney(item.priceMinor)}. Review the new price
+                    below.
                   </p>
                 )}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

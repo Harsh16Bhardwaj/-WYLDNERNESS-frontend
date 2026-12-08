@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FiChevronDown, FiMenu, FiUser, FiX, FiShoppingBag } from 'react-icons/fi';
-import { selectCartItemCount } from '../features/cart/cart-slice';
+import { selectCartItemCount } from '../redux/slices/cart-slice';
 import { useCartDrawer } from './cart/CartDrawer';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { fetchNavigation } from '../features/navigation/navigation-slice';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { fetchNavigation } from '../redux/slices/navigation-slice';
 import { formatMoney } from '../lib/currency';
 
 export function Navbar() {
@@ -148,6 +148,9 @@ export function Navbar() {
           <Link to="/#offers" className="py-5" onMouseEnter={() => setOpen(false)}>
             Launch offers
           </Link>
+          <Link to="/checklist" className="py-5" onMouseEnter={() => setOpen(false)}>
+            Packing list
+          </Link>
           <Link to="/#our-approach" className="py-5" onMouseEnter={() => setOpen(false)}>
             Our approach
           </Link>
@@ -287,6 +290,9 @@ export function Navbar() {
               ))}
           <Link to="/#offers" className="block border-t border-line py-4">
             Launch offers
+          </Link>
+          <Link to="/checklist" className="block border-t border-line py-4">
+            Packing list
           </Link>
         </nav>
       )}

@@ -1,50 +1,68 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { RootLayout } from '../layouts/RootLayout';
-import { AuthLayout } from '../layouts/AuthLayout';
-import { GuestRoute, ProtectedRoute } from '../features/auth/AuthGuard';
+import { RootLayout } from './layouts/RootLayout';
+import { AuthLayout } from './layouts/AuthLayout';
+import { GuestRoute, ProtectedRoute } from './features/auth/AuthGuard';
 import { lazy } from 'react';
-import { HelpPage } from '../pages/HelpPage';
-import { HomePage } from '../pages/HomePage';
-import { PageState } from '../components/PageState';
-import { AccountLayout } from '../layouts/AccountLayout';
+import { HelpPage } from './pages/HelpPage';
+import { HomePage } from './pages/HomePage';
+import { PageState } from './components/PageState';
+import { AccountLayout } from './layouts/AccountLayout';
 
-const AuthPage = lazy(() => import('../pages/AuthPage').then(module => ({ default: module.AuthPage })));
-const ProfilePage = lazy(() => import('../pages/ProfilePage').then(module => ({ default: module.ProfilePage })));
-const RecoveryPage = lazy(() => import('../pages/RecoveryPage').then(module => ({ default: module.RecoveryPage })));
-const ExplorerPage = lazy(() => import('../pages/ExplorerPage').then(module => ({ default: module.ExplorerPage })));
+const AuthPage = lazy(() =>
+  import('./pages/auth/AuthPage').then((module) => ({ default: module.AuthPage })),
+);
+const ProfilePage = lazy(() =>
+  import('./pages/account/ProfilePage').then((module) => ({ default: module.ProfilePage })),
+);
+const RecoveryPage = lazy(() =>
+  import('./pages/auth/RecoveryPage').then((module) => ({ default: module.RecoveryPage })),
+);
+const ExplorerPage = lazy(() =>
+  import('./pages/auth/ExplorerPage').then((module) => ({ default: module.ExplorerPage })),
+);
 
 const ShopPage = lazy(() =>
-  import('../pages/ShopPage').then((module) => ({ default: module.ShopPage })),
+  import('./pages/shop/ShopPage').then((module) => ({ default: module.ShopPage })),
 );
 const ProductPage = lazy(() =>
-  import('../pages/ProductPage').then((module) => ({ default: module.ProductPage })),
+  import('./pages/shop/ProductPage').then((module) => ({ default: module.ProductPage })),
 );
 const CartPage = lazy(() =>
-  import('../pages/CartPage').then((module) => ({ default: module.CartPage })),
+  import('./pages/checkout/CartPage').then((module) => ({ default: module.CartPage })),
 );
 const CheckoutPage = lazy(() =>
-  import('../pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })),
+  import('./pages/checkout/CheckoutPage').then((module) => ({ default: module.CheckoutPage })),
 );
 const AddressesPage = lazy(() =>
-  import('../pages/AddressesPage').then((module) => ({ default: module.AddressesPage })),
+  import('./pages/account/AddressesPage').then((module) => ({ default: module.AddressesPage })),
 );
 const OrdersPage = lazy(() =>
-  import('../pages/OrdersPage').then((module) => ({ default: module.OrdersPage })),
+  import('./pages/account/OrdersPage').then((module) => ({ default: module.OrdersPage })),
 );
 const OrderPage = lazy(() =>
-  import('../pages/OrdersPage').then((module) => ({ default: module.OrderPage })),
+  import('./pages/account/OrdersPage').then((module) => ({ default: module.OrderPage })),
 );
 const TrackingPage = lazy(() =>
-  import('../pages/TrackingPage').then((module) => ({ default: module.TrackingPage })),
+  import('./pages/account/TrackingPage').then((module) => ({ default: module.TrackingPage })),
+);
+const ChecklistPage = lazy(() =>
+  import('./pages/treks/ChecklistPage').then((module) => ({ default: module.ChecklistPage })),
 );
 
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     errorElement: (
-      <PageState title="Something went off trail" message="Please reload the page and try again." />
+      <PageState
+        title="Something went off trail"
+        message="Please reload the page and try again."
+      />
     ),
     children: [
+      {
+        path: '/checklist',
+        element: <ChecklistPage />,
+      },
       {
         path: '/cart',
         element: <CartPage />,

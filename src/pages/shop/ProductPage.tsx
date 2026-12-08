@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FiArrowLeft, FiStar } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { fetchProduct } from '../features/products/products-slice';
-import type { ProductDetail, ReviewsResponse } from '../features/products/types';
-import { GearImage, ProductPrice, ProductRating } from '../components/products/ProductCard';
-import { apiRequest, toApiError } from '../lib/api-client';
-import { addItem } from '../features/cart/cart-slice';
-import { useCartDrawer } from '../components/cart/CartDrawer';
-import { QuantitySelector } from '../components/cart/CartItems';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { fetchProduct } from '../../redux/slices/products-slice';
+import type { ProductDetail, ReviewsResponse } from '../../features/products/types';
+import { GearImage, ProductPrice, ProductRating } from '../../components/products/ProductCard';
+import { apiRequest, toApiError } from '../../lib/api-client';
+import { addItem } from '../../redux/slices/cart-slice';
+import { createCartItem } from '../../features/cart/cart-item';
+import { useCartDrawer } from '../../components/cart/CartDrawer';
+import { QuantitySelector } from '../../components/cart/CartItems';
 
 function readable(value: unknown): string {
   if (Array.isArray(value)) {
@@ -178,22 +179,8 @@ export function ProductExperience({
     if (!selected || selected.maxOrderQuantity < 1) {
       return;
     }
-    dispatch(
-      addItem({
-        productId: product.id,
-        variantId: selected.id,
-        sku: selected.sku,
-        slug: product.slug,
-        name: product.name,
-        color: selected.options.color,
-        size: selected.options.size,
-        imageUrl: selected.primaryImageUrl,
-        priceMinor: selected.priceMinor,
-        compareAtPriceMinor: selected.compareAtPriceMinor,
-        quantity,
-        maxOrderQuantity: selected.maxOrderQuantity,
-      }),
-    );
+    const item = createCartItem(product, selected, quantity);
+    dispatch(addItem(item));
     openCart();
   }
 
@@ -205,7 +192,9 @@ export function ProductExperience({
       >
         <Link to="/shop">All gear</Link>
         <span>/</span>
-        <Link to={`/shop/${product.collectionGroup}`}>{product.collectionGroup.toUpperCase()}</Link>
+        <Link to={`/shop/${product.collectionGroup}`}>
+          {product.collectionGroup.toUpperCase()}
+        </Link>
         <span>/</span>
         <Link to={`/shop/${product.collectionGroup}/${product.category.slug}`}>
           {product.category.name}
@@ -252,7 +241,9 @@ export function ProductExperience({
             <ProductPrice
               price={selected?.priceMinor ?? colorPrice.startingPriceMinor}
               reference={selected?.compareAtPriceMinor ?? colorPrice.compareAtPriceMinor}
-              from={!selected && colorPrice.priceRangeMinor.min !== colorPrice.priceRangeMinor.max}
+              from={
+                !selected && colorPrice.priceRangeMinor.min !== colorPrice.priceRangeMinor.max
+              }
             />
             <p className="mt-2 text-xs text-muted">
               Fictional launch offer · Reference price shown
@@ -302,7 +293,8 @@ export function ProductExperience({
               ))}
             </div>
             <p className="mt-2 text-xs text-muted">
-              Sold-out options can be viewed. Choose an available variant to add it to your bag.
+              Sold-out options can be viewed. Choose an available variant to add it to your
+              bag.
             </p>
           </fieldset>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -337,9 +329,13 @@ export function ProductExperience({
                       ? `Only ${selected.availableStock} available`
                       : 'In stock'}
                 </p>
-                <p className="mt-2 break-all font-mono text-xs text-muted">SKU: {selected.sku}</p>
+                <p className="mt-2 break-all font-mono text-xs text-muted">
+                  SKU: {selected.sku}
+                </p>
                 {selected.weightG !== null && (
-                  <p className="mt-2 text-xs text-muted">Catalogue weight: {selected.weightG} g</p>
+                  <p className="mt-2 text-xs text-muted">
+                    Catalogue weight: {selected.weightG} g
+                  </p>
                 )}
               </>
             ) : (
@@ -408,9 +404,9 @@ export function ProductExperience({
             <summary>Delivery, returns & where it goes</summary>
             <p className="mt-4 text-sm leading-relaxed text-muted">
               Demo policy: dispatch in {product.shipping.dispatchDays.join('–')} days; returns
-              within {product.shipping.returnDays} days; warranty {product.shipping.warrantyMonths}{' '}
-              months. Orders use simulated delivery tracking; no actual courier or physical
-              fulfilment is connected.
+              within {product.shipping.returnDays} days; warranty{' '}
+              {product.shipping.warrantyMonths} months. Orders use simulated delivery tracking;
+              no actual courier or physical fulfilment is connected.
             </p>
             <p className="mt-3 text-sm text-muted">
               Conditions: {product.personalization.conditions.join(', ')}.
@@ -449,7 +445,9 @@ export function ProductPage() {
   const { slug = '' } = useParams();
   const [params] = useSearchParams();
   const dispatch = useAppDispatch();
-  const { selectedProduct, detailStatus, detailError } = useAppSelector((state) => state.products);
+  const { selectedProduct, detailStatus, detailError } = useAppSelector(
+    (state) => state.products,
+  );
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     const request = dispatch(fetchProduct(slug));

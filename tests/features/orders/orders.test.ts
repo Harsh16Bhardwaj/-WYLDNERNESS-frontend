@@ -3,9 +3,9 @@ import reducer, {
   fetchTracking,
   advanceTracking,
   fetchOrders,
-} from '../../../src/features/orders/orders-slice';
-import addresses, { fetchAddresses } from '../../../src/features/addresses/addresses-slice';
-import { sessionReceived, logout } from '../../../src/features/auth/auth-slice';
+} from '../../../src/redux/slices/orders-slice';
+import addresses, { fetchAddresses } from '../../../src/redux/slices/addresses-slice';
+import { sessionReceived, logout } from '../../../src/redux/slices/auth-slice';
 import { tracking, shopper, order, address } from '../../fixtures/commerce';
 
 describe('private commerce state and tracking races', () => {

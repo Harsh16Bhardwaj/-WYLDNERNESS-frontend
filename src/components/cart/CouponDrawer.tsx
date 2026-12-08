@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { FiTag, FiLock } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { setCoupon } from '../../features/cart/cart-slice';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { setCoupon } from '../../redux/slices/cart-slice';
 import type { CouponOffer, CartIssue } from '../../features/cart/types';
 import { apiRequest, toApiError } from '../../lib/api-client';
 import { formatMoney } from '../../lib/currency';
@@ -100,6 +100,7 @@ export function CouponDrawer({ open, close }: { open: boolean; close: () => void
           couponCode: code.trim(),
         }),
       });
+
       if (controller.signal.aborted) {
         return;
       }
@@ -210,7 +211,11 @@ export function CouponDrawer({ open, close }: { open: boolean; close: () => void
         ))}
       </div>
       {!userId && (
-        <Link to="/login?redirect=%2Fcart" onClick={close} className="mt-6 block text-sm underline">
+        <Link
+          to="/login?redirect=%2Fcart"
+          onClick={close}
+          className="mt-6 block text-sm underline"
+        >
           Sign in to unlock account offers
         </Link>
       )}

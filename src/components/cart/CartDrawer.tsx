@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FiShoppingBag } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import {
   invalidateQuote,
   selectCartItemCount,
   selectCartSubtotal,
-} from '../../features/cart/cart-slice';
+} from '../../redux/slices/cart-slice';
 import { useCartQuote } from '../../features/cart/useCartQuote';
 import { formatMoney } from '../../lib/currency';
 import { Modal } from '../Modal';

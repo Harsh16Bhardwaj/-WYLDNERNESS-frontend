@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { CartItem } from './types';
 
 export const cartStorageKey = 'wylderness.cart.v1';
+
 const itemSchema = z.object({
   productId: z.string().min(1).max(100),
   variantId: z.string().min(1).max(100),
@@ -11,8 +12,8 @@ const itemSchema = z.object({
   color: z.string().max(100),
   size: z.string().max(100),
   imageUrl: z.string().max(2000),
-  priceMinor: z.number().int().nonnegative().safe(),
-  compareAtPriceMinor: z.number().int().nonnegative().safe().nullable(),
+  priceMinor: z.number().int().nonnegative(),
+  compareAtPriceMinor: z.number().int().nonnegative().nullable(),
   quantity: z.number().int().min(1).max(999),
   maxOrderQuantity: z.number().int().nonnegative().max(999),
 });
@@ -31,7 +32,8 @@ export function loadCart(): {
     );
     if (
       parsed.success &&
-      new Set(parsed.data.items.map((item) => item.variantId)).size === parsed.data.items.length
+      new Set(parsed.data.items.map((item) => item.variantId)).size ===
+        parsed.data.items.length
     ) {
       return parsed.data;
     }

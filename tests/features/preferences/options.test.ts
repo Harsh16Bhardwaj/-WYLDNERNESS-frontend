@@ -10,7 +10,9 @@ describe('canonical Explorer Profile mappings', () => {
   it('maps exactly the activities, conditions, seasons and durations in the catalogue', () => {
     for (const key of ['activities', 'conditions', 'seasons', 'tripDuration'] as const) {
       const canonical = new Set(canonicalValues[key]);
-      expect(new Set(explorerOptions[key].flatMap((option) => option.values))).toEqual(canonical);
+      expect(new Set(explorerOptions[key].flatMap((option) => option.values))).toEqual(
+        canonical,
+      );
     }
 
     expect(explorerOptions.collectionGroups.map((option) => option.values[0])).toEqual([
@@ -28,9 +30,8 @@ describe('canonical Explorer Profile mappings', () => {
     expect(
       toggleValues(['hiking', 'backpacking'], ['hiking', 'day-hiking', 'hill-walking']),
     ).toEqual(['backpacking']);
-    expect(selectedLabels(explorerOptions.activities, ['hill-walking', 'backpacking'])).toEqual([
-      'Hiking',
-      'Backpacking',
-    ]);
+    expect(
+      selectedLabels(explorerOptions.activities, ['hill-walking', 'backpacking']),
+    ).toEqual(['Hiking', 'Backpacking']);
   });
 });

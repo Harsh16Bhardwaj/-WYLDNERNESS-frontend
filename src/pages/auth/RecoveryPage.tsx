@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { apiRequest, toApiError, type ApiError } from '../lib/api-client';
-import { emailSchema, resetPasswordSchema } from '../features/auth/auth.schema';
-import { FormField } from '../components/FormField';
-import { RecoveryCodeInput } from '../components/RecoveryCodeInput';
+import { apiRequest, toApiError, type ApiError } from '../../lib/api-client';
+import { emailSchema, resetPasswordSchema } from '../../features/auth/auth.schema';
+import { FormField } from '../../components/FormField';
+import { RecoveryCodeInput } from '../../components/RecoveryCodeInput';
 
 export function RecoveryPage({ reset = false }: { reset?: boolean }) {
   const location = useLocation();

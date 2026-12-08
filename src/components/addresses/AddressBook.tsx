@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { FiPlus, FiHome } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import {
   deleteAddress,
   fetchAddresses,
   updateAddress,
-} from '../../features/addresses/addresses-slice';
+} from '../../redux/slices/addresses-slice';
 import type { Address, AddressSnapshot } from '../../features/addresses/types';
 import { Modal } from '../Modal';
 import { AddressForm } from './AddressForm';

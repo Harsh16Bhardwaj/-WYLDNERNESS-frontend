@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FiCompass, FiFeather, FiSun } from 'react-icons/fi';
-import { useAppSelector } from '../app/hooks';
+import { useAppSelector } from '../redux/hooks';
 import { explorerOptions } from '../features/preferences/options';
 
 const departments = {
@@ -124,11 +124,16 @@ export function HomePage() {
           })}
         </div>
       </section>
-      <section id="offers" className="mx-auto max-w-7xl border-y border-line px-6 py-10 sm:px-10">
+      <section
+        id="offers"
+        className="mx-auto max-w-7xl border-y border-line px-6 py-10 sm:px-10"
+      >
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div>
             <p className="mb-3 font-mono text-xs text-muted">A new chapter outside</p>
-            <h2 className="font-display text-3xl font-bold">Considered gear. A little lighter.</h2>
+            <h2 className="font-display text-3xl font-bold">
+              Considered gear. A little lighter.
+            </h2>
             <p className="mt-3 text-sm text-muted">
               10–15% launch offers across the collection. Fictional demo reference pricing.
             </p>
@@ -156,8 +161,8 @@ export function HomePage() {
             More in the moment.
           </h2>
           <p className="mb-7 mt-6 max-w-sm text-base leading-relaxed text-white">
-            For the first light, the last mile, and the stories around the fire. Thoughtful things
-            for a world worth getting out into.
+            For the first light, the last mile, and the stories around the fire. Thoughtful
+            things for a world worth getting out into.
           </p>
           <Link
             to={user ? '/account/profile' : '/register'}

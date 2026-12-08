@@ -27,7 +27,11 @@ export const sortOptions = [
   },
 ];
 
-export function reconcileDiscoverOrder(ids: string[], saved: string[] = [], random = Math.random) {
+export function reconcileDiscoverOrder(
+  ids: string[],
+  saved: string[] = [],
+  random = Math.random,
+) {
   // Preserve this session's order; shuffle only catalogue items not already saved.
   const retained = [...new Set(saved)].filter((id) => ids.includes(id));
   const added = ids.filter((id) => !retained.includes(id));
@@ -43,7 +47,9 @@ export function getDiscoverOrder(ids: string[]) {
   let saved: string[] = [];
 
   try {
-    const parsed: unknown = JSON.parse(sessionStorage.getItem('wylderness.discover.v1') ?? '[]');
+    const parsed: unknown = JSON.parse(
+      sessionStorage.getItem('wylderness.discover.v1') ?? '[]',
+    );
 
     if (Array.isArray(parsed) && parsed.every((id) => typeof id === 'string')) {
       saved = parsed;
@@ -76,7 +82,9 @@ export function sortProducts(products: ProductSummary[], sort: string, order: st
   }
 
   if (sort === 'rating-desc') {
-    return copy.sort((a, b) => (b.rating.average ?? -1) - (a.rating.average ?? -1) || tie(a, b));
+    return copy.sort(
+      (a, b) => (b.rating.average ?? -1) - (a.rating.average ?? -1) || tie(a, b),
+    );
   }
 
   if (sort === 'name-asc') {
@@ -84,7 +92,9 @@ export function sortProducts(products: ProductSummary[], sort: string, order: st
   }
 
   if (sort === 'new') {
-    return copy.sort((a, b) => Number(b.badge === 'New') - Number(a.badge === 'New') || tie(a, b));
+    return copy.sort(
+      (a, b) => Number(b.badge === 'New') - Number(a.badge === 'New') || tie(a, b),
+    );
   }
 
   const rank = new Map(order.map((id, index) => [id, index]));

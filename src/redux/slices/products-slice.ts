@@ -8,7 +8,7 @@ import type {
   CategorySummary,
   FilterOptions,
   RequestStatus,
-} from './types';
+} from '../../features/products/types';
 
 export interface ProductsState {
   items: ProductSummary[];
@@ -83,7 +83,7 @@ export const fetchCategories = createAsyncThunk<
   }
 >(
   'products/categories',
-  async (_, { rejectWithValue, signal }) => {
+  async (input, { rejectWithValue, signal }) => {
     try {
       return await apiRequest('/categories', { signal });
     } catch (error) {
@@ -91,7 +91,7 @@ export const fetchCategories = createAsyncThunk<
     }
   },
   {
-    condition: (_, { getState }) =>
+    condition: (input, { getState }) =>
       !['loading', 'succeeded'].includes(getState().products.categoriesStatus),
   },
 );
@@ -188,9 +188,11 @@ const slice = createSlice({
 
 export const selectProducts = (state: { products: ProductsState }) => state.products.items;
 
-export const selectProductCount = (state: { products: ProductsState }) => state.products.totalItems;
+export const selectProductCount = (state: { products: ProductsState }) =>
+  state.products.totalItems;
 
-export const selectCategories = (state: { products: ProductsState }) => state.products.categories;
+export const selectCategories = (state: { products: ProductsState }) =>
+  state.products.categories;
 
 export const selectCollectionGroups = (state: { products: ProductsState }) =>
   state.products.collectionGroups;
@@ -204,7 +206,8 @@ export const selectSelectedProduct = (state: { products: ProductsState }) =>
 export const selectProductsLoading = (state: { products: ProductsState }) =>
   state.products.listStatus === 'loading';
 
-export const selectProductsError = (state: { products: ProductsState }) => state.products.listError;
+export const selectProductsError = (state: { products: ProductsState }) =>
+  state.products.listError;
 
 export default slice.reducer;
 export const { invalidateProductStock } = slice.actions;

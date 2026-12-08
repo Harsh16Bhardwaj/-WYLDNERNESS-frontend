@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { fetchCartQuote, invalidateQuote } from './cart-slice';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { fetchCartQuote, invalidateQuote } from '../../redux/slices/cart-slice';
 
 // Both purchase-review screens use the same debounced quote lifecycle.
 export function useCartQuote() {

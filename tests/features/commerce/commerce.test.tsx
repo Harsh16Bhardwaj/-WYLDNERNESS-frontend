@@ -5,21 +5,28 @@ import userEvent from '@testing-library/user-event';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import auth, { fetchSession, sessionReceived } from '../../../src/features/auth/auth-slice';
-import cart, { addItem } from '../../../src/features/cart/cart-slice';
-import products from '../../../src/features/products/products-slice';
-import navigation from '../../../src/features/navigation/navigation-slice';
-import addresses from '../../../src/features/addresses/addresses-slice';
-import orders from '../../../src/features/orders/orders-slice';
+import auth, { fetchSession, sessionReceived } from '../../../src/redux/slices/auth-slice';
+import cart, { addItem } from '../../../src/redux/slices/cart-slice';
+import products from '../../../src/redux/slices/products-slice';
+import navigation from '../../../src/redux/slices/navigation-slice';
+import addresses from '../../../src/redux/slices/addresses-slice';
+import orders from '../../../src/redux/slices/orders-slice';
 import { CartProvider } from '../../../src/components/cart/CartDrawer';
 import { ProtectedRoute } from '../../../src/features/auth/AuthGuard';
-import { CartPage } from '../../../src/pages/CartPage';
-import { CheckoutPage } from '../../../src/pages/CheckoutPage';
-import { AuthPage } from '../../../src/pages/AuthPage';
-import { ExplorerPage } from '../../../src/pages/ExplorerPage';
-import { OrderPage } from '../../../src/pages/OrdersPage';
-import { TrackingPage } from '../../../src/pages/TrackingPage';
-import { cartItem, cartQuote, shopper, address, order, tracking } from '../../fixtures/commerce';
+import { CartPage } from '../../../src/pages/checkout/CartPage';
+import { CheckoutPage } from '../../../src/pages/checkout/CheckoutPage';
+import { AuthPage } from '../../../src/pages/auth/AuthPage';
+import { ExplorerPage } from '../../../src/pages/auth/ExplorerPage';
+import { OrderPage } from '../../../src/pages/account/OrdersPage';
+import { TrackingPage } from '../../../src/pages/account/TrackingPage';
+import {
+  cartItem,
+  cartQuote,
+  shopper,
+  address,
+  order,
+  tracking,
+} from '../../fixtures/commerce';
 
 const response = (data: unknown) =>
   new Response(JSON.stringify({ data }), {
@@ -125,7 +132,9 @@ describe('purchase journey', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Proceed to Checkout →' }));
     await screen.findByRole('form', { name: 'Sign in' });
-    expect(screen.getByLabelText('Current path').textContent).toBe('/login?redirect=%2Fcheckout');
+    expect(screen.getByLabelText('Current path').textContent).toBe(
+      '/login?redirect=%2Fcheckout',
+    );
     expect(store.getState().cart.items).toHaveLength(1);
     await user.type(screen.getByLabelText('Email address'), shopper.email);
     await user.type(screen.getByLabelText('Password'), 'A private passphrase!');

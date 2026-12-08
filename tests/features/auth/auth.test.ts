@@ -4,7 +4,7 @@ import reducer, {
   beginAuth,
   sessionReceived,
   logout,
-} from '../../../src/features/auth/auth-slice';
+} from '../../../src/redux/slices/auth-slice';
 import { loginSchema, registerSchema } from '../../../src/features/auth/auth.schema';
 import { safeReturnPath } from '../../../src/lib/navigation';
 

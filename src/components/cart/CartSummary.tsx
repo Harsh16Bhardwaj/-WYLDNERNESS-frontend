@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { FiTag } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import {
   acceptQuotePrices,
   fetchCartQuote,
   removeCoupon,
   selectCartSubtotal,
   selectPricesChanged,
-} from '../../features/cart/cart-slice';
+} from '../../redux/slices/cart-slice';
 import { formatMoney } from '../../lib/currency';
 import { CouponDrawer } from './CouponDrawer';
 
@@ -43,7 +43,9 @@ export function CartPriceBreakdown({
       </div>
       <div className="flex justify-between gap-4">
         <dt>Standard delivery</dt>
-        <dd>{totals.deliveryChargeMinor ? formatMoney(totals.deliveryChargeMinor) : 'Free'}</dd>
+        <dd>
+          {totals.deliveryChargeMinor ? formatMoney(totals.deliveryChargeMinor) : 'Free'}
+        </dd>
       </div>
       <div className="flex justify-between gap-4 border-t border-line pt-4 font-display text-lg font-bold">
         <dt>Total payable</dt>
@@ -128,8 +130,8 @@ export function CartSummary({ coupons = true }: { coupons?: boolean }) {
         </p>
       )}
       <p className="mt-5 text-xs leading-relaxed text-muted">
-        Free standard delivery from ₹5,000 of merchandise, before coupons. Otherwise ₹99. Displayed
-        prices include tax. Delivery estimates are fictional.
+        Free standard delivery from ₹5,000 of merchandise, before coupons. Otherwise ₹99.
+        Displayed prices include tax. Delivery estimates are fictional.
       </p>
     </section>
   );

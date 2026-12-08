@@ -6,11 +6,11 @@ import {
   logout,
   sessionReceived,
   type AuthState,
-} from '../auth/auth-slice';
-import { invalidateQuote, removePurchasedItems } from '../cart/cart-slice';
-import { invalidateProductStock } from '../products/products-slice';
-import type { Order, PlaceOrderRequest, TrackingResponse } from './types';
-import type { RequestStatus } from '../products/types';
+} from './auth-slice';
+import { invalidateQuote, removePurchasedItems } from './cart-slice';
+import { invalidateProductStock } from './products-slice';
+import type { Order, PlaceOrderRequest, TrackingResponse } from '../../features/orders/types';
+import type { RequestStatus } from '../../features/products/types';
 
 interface OrdersState {
   items: Order[];
@@ -62,10 +62,12 @@ export const placeOrder = createAsyncThunk<
       method: 'POST',
       body: JSON.stringify(input),
     });
+
     if (getState().auth.user?.id !== userId) {
       return rejectWithValue({
         code: 'SESSION_CHANGED',
-        message: 'Your account changed. Sign in to the purchasing account to review its orders.',
+        message:
+          'Your account changed. Sign in to the purchasing account to review its orders.',
       });
     }
     dispatch(removePurchasedItems(input.items));
@@ -83,7 +85,7 @@ export const fetchOrders = createAsyncThunk<
   {
     rejectValue: ApiError;
   }
->('orders/list', async (_, { signal, rejectWithValue }) => {
+>('orders/list', async (input, { signal, rejectWithValue }) => {
   try {
     return await apiRequest('/orders', { signal });
   } catch (error) {
@@ -124,7 +126,7 @@ export const fetchTracking = createAsyncThunk<
     }
   },
   {
-    condition: (_, { getState }) =>
+    condition: (input, { getState }) =>
       !getState().orders.advancing && getState().orders.trackingStatus !== 'loading',
   },
 );
@@ -163,7 +165,7 @@ export const advanceTracking = createAsyncThunk<
       });
     }
   },
-  { condition: (_, { getState }) => !getState().orders.advancing },
+  { condition: (input, { getState }) => !getState().orders.advancing },
 );
 
 const slice = createSlice({

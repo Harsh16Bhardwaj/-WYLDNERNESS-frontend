@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FiRefreshCw } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { advanceTracking, clearTracking, fetchTracking } from '../features/orders/orders-slice';
-import { TrackingTimeline, trackingLabels } from '../components/orders/TrackingTimeline';
-import { AddressText } from '../components/addresses/AddressBook';
-import { GearImage } from '../components/products/ProductCard';
-import { PageState } from '../components/PageState';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { advanceTracking, clearTracking, fetchTracking } from '../../redux/slices/orders-slice';
+import { TrackingTimeline, trackingLabels } from '../../components/orders/TrackingTimeline';
+import { AddressText } from '../../components/addresses/AddressBook';
+import { GearImage } from '../../components/products/ProductCard';
+import { PageState } from '../../components/PageState';
 
 export function TrackingPage() {
   const { trackingId = '' } = useParams();
@@ -63,7 +63,10 @@ export function TrackingPage() {
   }
 
   const countdown = tracking.nextTransitionAt
-    ? Math.max(0, Math.ceil((Date.parse(tracking.nextTransitionAt) - now - clockOffset) / 1000))
+    ? Math.max(
+        0,
+        Math.ceil((Date.parse(tracking.nextTransitionAt) - now - clockOffset) / 1000),
+      )
     : 0;
 
   return (
@@ -124,9 +127,9 @@ export function TrackingPage() {
           </p>
         )}
         <p className="mt-5 text-xs leading-relaxed text-muted">
-          A fixed fictional Maharashtra–Delhi route. No courier, GPS location or actual shipment is
-          connected. Automatic status is checked every five seconds; the demo button sends a real
-          POST request to the backend.
+          A fixed fictional Maharashtra–Delhi route. No courier, GPS location or actual
+          shipment is connected. Automatic status is checked every five seconds; the demo
+          button sends a real POST request to the backend.
         </p>
       </div>
       <div className="grid gap-8 md:grid-cols-2">

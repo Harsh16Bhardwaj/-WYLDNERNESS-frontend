@@ -10,10 +10,10 @@ import auth, {
   fetchSession,
   sessionReceived,
   type User,
-} from '../../../src/features/auth/auth-slice';
+} from '../../../src/redux/slices/auth-slice';
 import { GuestRoute, ProtectedRoute } from '../../../src/features/auth/AuthGuard';
-import { ExplorerPage } from '../../../src/pages/ExplorerPage';
-import { AuthPage } from '../../../src/pages/AuthPage';
+import { ExplorerPage } from '../../../src/pages/auth/ExplorerPage';
+import { AuthPage } from '../../../src/pages/auth/AuthPage';
 import { RecoveryCodeInput } from '../../../src/components/RecoveryCodeInput';
 
 const explorer: User = {
@@ -56,6 +56,16 @@ function renderExplorer(user = explorer, edit = false) {
 }
 
 describe('Explorer Profile interactions', () => {
+  it.each(['completed', 'skipped'] as const)(
+    'does not reopen onboarding for a %s user',
+    async (onboardingStatus) => {
+      const fetch = vi.spyOn(globalThis, 'fetch');
+      renderExplorer({ ...explorer, onboardingStatus });
+      await screen.findByRole('heading', { name: 'Storefront' });
+      expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
   it('keeps selections on back navigation and submits expanded canonical values only on completion', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
@@ -80,9 +90,9 @@ describe('Explorer Profile interactions', () => {
       'true',
     );
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(screen.getByRole('button', { name: 'Cold & snowy' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
+    expect(
+      screen.getByRole('button', { name: 'Cold & snowy' }).getAttribute('aria-pressed'),
+    ).toBe('true');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(screen.getByRole('button', { name: 'CARRY' }));
     await user.click(screen.getByRole('radio', { name: 'Regular trekker' }));
@@ -134,7 +144,9 @@ describe('Explorer Profile interactions', () => {
     expect(screen.getByRole('button', { name: 'Winter' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
-    expect(screen.getByRole('button', { name: 'WEAR' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'WEAR' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
   });
   it('retains the draft after a failed save for retry', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
@@ -143,12 +155,12 @@ describe('Explorer Profile interactions', () => {
     await user.click(screen.getByRole('button', { name: 'Backpacking' }));
     await user.click(screen.getByRole('button', { name: 'Save preferences' }));
     await screen.findByRole('alert');
-    expect(screen.getByRole('button', { name: 'Backpacking' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    expect(screen.getByRole('button', { name: 'Save preferences' }).hasAttribute('disabled')).toBe(
-      false,
-    );
+    expect(
+      screen.getByRole('button', { name: 'Backpacking' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(
+      screen.getByRole('button', { name: 'Save preferences' }).hasAttribute('disabled'),
+    ).toBe(false);
   });
 });
 
@@ -274,3 +286,54 @@ it('does not force completed returning users back into onboarding', async () => 
   );
   await screen.findByRole('heading', { name: 'Storefront' });
 });
+
+it.each(['pending', 'completed'] as const)(
+  'preserves the checkout destination when a %s user logs in',
+  async (onboardingStatus) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: { ...explorer, onboardingStatus },
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const store = configureStore({ reducer: { auth } });
+
+    function Destination() {
+      const location = useLocation();
+      return (
+        <output aria-label="Login destination">
+          {location.pathname}
+          {location.search}
+        </output>
+      );
+    }
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/login?redirect=%2Fcheckout']}>
+          <Routes>
+            <Route path="/login" element={<AuthPage mode="login" />} />
+            <Route path="/onboarding" element={<Destination />} />
+            <Route path="/checkout" element={<Destination />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Email address'), explorer.email);
+    await user.type(
+      screen.getByLabelText('Password', { exact: true }),
+      'A private passphrase',
+    );
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    const destination = await screen.findByLabelText('Login destination');
+    const expected =
+      onboardingStatus === 'pending' ? '/onboarding?redirect=%2Fcheckout' : '/checkout';
+    expect(destination.textContent).toBe(expected);
+  },
+);

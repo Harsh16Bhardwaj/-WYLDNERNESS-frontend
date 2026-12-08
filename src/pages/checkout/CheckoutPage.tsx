@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiCheck, FiTruck, FiLock } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { selectCanCheckout } from '../features/cart/cart-slice';
-import { placeOrder } from '../features/orders/orders-slice';
-import { AddressBook, AddressText } from '../components/addresses/AddressBook';
-import { CartItems } from '../components/cart/CartItems';
-import { CartSummary } from '../components/cart/CartSummary';
-import { formatMoney } from '../lib/currency';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { selectCanCheckout } from '../../redux/slices/cart-slice';
+import { placeOrder } from '../../redux/slices/orders-slice';
+import { AddressBook, AddressText } from '../../components/addresses/AddressBook';
+import { CartItems } from '../../components/cart/CartItems';
+import { CartSummary } from '../../components/cart/CartSummary';
+import { formatMoney } from '../../lib/currency';
 
 const stages = ['Delivery address', 'Delivery', 'Payment'];
 
@@ -31,7 +31,9 @@ export function CheckoutPage() {
 
   useEffect(() => {
     if (!addresses.some((address) => address.id === addressId)) {
-      setAddressId(addresses.find((address) => address.isDefault)?.id ?? addresses[0]?.id ?? '');
+      setAddressId(
+        addresses.find((address) => address.isDefault)?.id ?? addresses[0]?.id ?? '',
+      );
     }
   }, [addresses, addressId]);
 
@@ -101,13 +103,17 @@ export function CheckoutPage() {
     );
   }
 
-  const stageReady =
-    step === 0
-      ? !!selected
-      : step === 1
-        ? canCheckout && !!selected
-        : canCheckout && !!selected && confirmed;
-  const label = step < 2 ? 'Continue →' : pending ? 'Placing your order…' : 'Place COD order';
+  let stageReady = Boolean(selected);
+  if (step === 1) {
+    stageReady = canCheckout && Boolean(selected);
+  } else if (step === 2) {
+    stageReady = canCheckout && Boolean(selected) && confirmed;
+  }
+
+  let label = 'Continue →';
+  if (step === 2) {
+    label = pending ? 'Placing your order…' : 'Place COD order';
+  }
   const act = () => {
     if (step < 2) {
       setStep((value) => value + 1);
@@ -156,12 +162,16 @@ export function CheckoutPage() {
             </details>
           )}
           <section hidden={step !== 0} aria-label="Delivery address stage">
-            <h2 className="mb-5 font-display text-2xl font-bold">Where should the trail begin?</h2>
+            <h2 className="mb-5 font-display text-2xl font-bold">
+              Where should the trail begin?
+            </h2>
             <AddressBook selectedId={addressId} select={setAddressId} />
           </section>
           {step === 1 && (
             <section aria-label="Delivery stage">
-              <h2 className="font-display text-2xl font-bold">Considered, from door to trail.</h2>
+              <h2 className="font-display text-2xl font-bold">
+                Considered, from door to trail.
+              </h2>
               <div className="my-5 border border-pine bg-lichen/10 p-5">
                 <p className="flex items-center gap-2 font-semibold">
                   <FiTruck />
@@ -189,8 +199,8 @@ export function CheckoutPage() {
                 <span>
                   <strong>Cash on Delivery</strong>
                   <span className="mt-2 block text-sm text-muted">
-                    Fictional assessment purchase. No real payment is collected, and no actual goods
-                    are shipped.
+                    Fictional assessment purchase. No real payment is collected, and no actual
+                    goods are shipped.
                   </span>
                 </span>
               </label>

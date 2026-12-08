@@ -2,19 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import NumberFlow from '@number-flow/react';
 import { FiSliders } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { fetchCategories, fetchProducts } from '../features/products/products-slice';
-import { buildProductQuery, cleanShopParams } from '../features/products/shop-query';
-import { getDiscoverOrder, sortOptions, sortProducts } from '../features/products/sorting';
-import { ProductGrid, ProductSkeletons } from '../components/products/ProductCard';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { fetchCategories, fetchProducts } from '../../redux/slices/products-slice';
+import { buildProductQuery, cleanShopParams } from '../../features/products/shop-query';
+import { getDiscoverOrder, sortOptions, sortProducts } from '../../features/products/sorting';
+import { ProductGrid, ProductSkeletons } from '../../components/products/ProductCard';
 import {
   ActiveFilterChips,
   CategoryNavigation,
   FilterSidebar,
   MobileFilterDrawer,
   ShopSearch,
-} from '../components/shop/ShopControls';
-import { PageState } from '../components/PageState';
+} from '../../components/shop/ShopControls';
+import { PageState } from '../../components/PageState';
 
 export function ShopPage() {
   const { group, category } = useParams();
@@ -39,7 +39,9 @@ export function ShopPage() {
   const validGroup = !group || products.collectionGroups.some((item) => item.id === group);
   const validCategory =
     !category ||
-    products.categories.some((item) => item.slug === category && item.collectionGroup === group);
+    products.categories.some(
+      (item) => item.slug === category && item.collectionGroup === group,
+    );
   const clean = ready ? cleanShopParams(params, metadata, category).toString() : '';
   const apiKey = buildProductQuery(new URLSearchParams(clean), group, category);
   const currentCategory = products.categories.find((item) => item.slug === category);
@@ -47,7 +49,9 @@ export function ShopPage() {
     currentCategory?.name ??
     (group ? `${group.toUpperCase()} / Gear for outside` : 'Find your next outside.');
   const allIds = groups
-    .flatMap((item) => item.categories.flatMap((cat) => cat.products.map((product) => product.id)))
+    .flatMap((item) =>
+      item.categories.flatMap((cat) => cat.products.map((product) => product.id)),
+    )
     .join(',');
 
   useEffect(() => {
@@ -133,10 +137,17 @@ export function ShopPage() {
       <header className="mb-7">
         <p className="mb-2 font-mono text-xs text-muted">Wilderness, considered.</p>
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-        <p className="mt-3 text-sm text-muted">Considered equipment. Open-ended possibilities.</p>
+        <p className="mt-3 text-sm text-muted">
+          Considered equipment. Open-ended possibilities.
+        </p>
       </header>
       {ready ? (
-        <CategoryNavigation metadata={metadata} group={group} category={category} target={target} />
+        <CategoryNavigation
+          metadata={metadata}
+          group={group}
+          category={category}
+          target={target}
+        />
       ) : (
         <div className="h-40 bg-accent-light" aria-label="Loading collections" />
       )}
@@ -299,8 +310,8 @@ export function ShopPage() {
         />
       )}
       <p className="mt-12 border-t border-line pt-5 text-xs leading-relaxed text-muted">
-        Fictional assessment store. Launch offers use catalogue reference prices. All ratings shown
-        here come from clearly labelled sample reviews.
+        Fictional assessment store. Launch offers use catalogue reference prices. All ratings
+        shown here come from clearly labelled sample reviews.
       </p>
     </section>
   );

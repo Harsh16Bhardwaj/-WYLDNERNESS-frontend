@@ -6,8 +6,8 @@ import {
   logout,
   sessionReceived,
   type AuthState,
-} from '../auth/auth-slice';
-import type { CartItem, CartQuote, CartState } from './types';
+} from './auth-slice';
+import type { CartItem, CartQuote, CartState } from '../../features/cart/types';
 
 export const initialCartState: CartState = {
   items: [],
@@ -43,7 +43,7 @@ export const fetchCartQuote = createAsyncThunk<
     };
     rejectValue: string;
   }
->('cart/quote', async (_, { getState, signal, rejectWithValue }) => {
+>('cart/quote', async (input, { getState, signal, rejectWithValue }) => {
   const { cart } = getState();
   const revision = cart.revision;
 
@@ -59,6 +59,7 @@ export const fetchCartQuote = createAsyncThunk<
         ...(cart.couponCode ? { couponCode: cart.couponCode } : {}),
       }),
     });
+
     return {
       quote,
       revision,
@@ -80,7 +81,10 @@ const slice = createSlice({
       const existing = state.items.find((line) => line.variantId === item.variantId);
       if (existing) {
         if (existing.quantity < item.maxOrderQuantity) {
-          existing.quantity = Math.min(existing.quantity + item.quantity, item.maxOrderQuantity);
+          existing.quantity = Math.min(
+            existing.quantity + item.quantity,
+            item.maxOrderQuantity,
+          );
         }
         existing.maxOrderQuantity = item.maxOrderQuantity;
       } else {
@@ -108,8 +112,8 @@ const slice = createSlice({
         return;
       }
       const currentLimit =
-        state.quote?.items.find((line) => line.variantId === item.variantId)?.maxOrderQuantity ??
-        item.maxOrderQuantity;
+        state.quote?.items.find((line) => line.variantId === item.variantId)
+          ?.maxOrderQuantity ?? item.maxOrderQuantity;
       if (quantity > item.quantity && quantity > currentLimit) {
         return;
       }

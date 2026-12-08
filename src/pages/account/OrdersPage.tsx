@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { fetchOrder, fetchOrders } from '../features/orders/orders-slice';
-import { OrderDetails } from '../components/orders/OrderDetails';
-import { GearImage } from '../components/products/ProductCard';
-import { PageState } from '../components/PageState';
-import { formatMoney } from '../lib/currency';
-import { trackingLabels } from '../components/orders/TrackingTimeline';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { fetchOrder, fetchOrders } from '../../redux/slices/orders-slice';
+import { OrderDetails } from '../../components/orders/OrderDetails';
+import { GearImage } from '../../components/products/ProductCard';
+import { PageState } from '../../components/PageState';
+import { formatMoney } from '../../lib/currency';
+import { trackingLabels } from '../../components/orders/TrackingTimeline';
 
 export function OrdersPage() {
   const { items, historyStatus, error } = useAppSelector((state) => state.orders);
@@ -18,7 +18,9 @@ export function OrdersPage() {
   }, [dispatch, userId]);
 
   if (historyStatus === 'loading' || historyStatus === 'idle') {
-    return <PageState title="Finding your expeditions…" message="Loading your order history." />;
+    return (
+      <PageState title="Finding your expeditions…" message="Loading your order history." />
+    );
   }
   if (historyStatus === 'failed') {
     return (
@@ -36,7 +38,9 @@ export function OrdersPage() {
       <h1 className="mb-3 mt-3 font-display text-3xl font-bold">
         Every adventure starts somewhere.
       </h1>
-      <p className="mb-8 text-sm text-muted">Your purchase snapshots, saved for the journey.</p>
+      <p className="mb-8 text-sm text-muted">
+        Your purchase snapshots, saved for the journey.
+      </p>
       {!items.length && (
         <div className="border border-line bg-white p-8">
           <p className="mb-5 text-muted">No orders yet. The next outside is waiting.</p>
@@ -52,8 +56,10 @@ export function OrdersPage() {
               <div>
                 <h2 className="font-mono text-sm">{order.id}</h2>
                 <p className="mt-2 text-xs text-muted">
-                  {new Date(order.placedAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })} ·{' '}
-                  {order.items.reduce((sum, item) => sum + item.quantity, 0)} items
+                  {new Date(order.placedAt).toLocaleDateString('en-IN', {
+                    dateStyle: 'medium',
+                  })}{' '}
+                  · {order.items.reduce((sum, item) => sum + item.quantity, 0)} items
                 </p>
               </div>
               <strong className="font-display text-lg text-pine">
@@ -73,12 +79,17 @@ export function OrdersPage() {
             <p className="text-sm font-semibold text-pine">
               {trackingLabels[order.tracking.status]}
             </p>
-            <p className="mt-2 text-xs text-muted">Simulated delivery — assessment demonstration</p>
+            <p className="mt-2 text-xs text-muted">
+              Simulated delivery — assessment demonstration
+            </p>
             <div className="mt-5 flex gap-6 text-sm">
               <Link className="underline" to={`/account/orders/${order.id}`}>
                 View Order
               </Link>
-              <Link className="font-semibold text-pine underline" to={`/track/${order.trackingId}`}>
+              <Link
+                className="font-semibold text-pine underline"
+                to={`/track/${order.trackingId}`}
+              >
                 Track Order →
               </Link>
             </div>
@@ -111,7 +122,10 @@ export function OrderPage({ success = false }: { success?: boolean }) {
   }
   if (!selectedOrder || selectedOrder.id !== orderId || orderStatus !== 'succeeded') {
     return (
-      <PageState title="Your expedition details…" message="Loading the saved purchase snapshot." />
+      <PageState
+        title="Your expedition details…"
+        message="Loading the saved purchase snapshot."
+      />
     );
   }
 

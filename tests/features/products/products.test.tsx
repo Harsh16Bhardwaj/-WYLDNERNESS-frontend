@@ -8,12 +8,12 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-rou
 import productsReducer, {
   fetchProduct,
   fetchProducts,
-} from '../../../src/features/products/products-slice';
+} from '../../../src/redux/slices/products-slice';
 import navigationReducer, {
   fetchNavigation,
-} from '../../../src/features/navigation/navigation-slice';
-import authReducer from '../../../src/features/auth/auth-slice';
-import cartReducer from '../../../src/features/cart/cart-slice';
+} from '../../../src/redux/slices/navigation-slice';
+import authReducer from '../../../src/redux/slices/auth-slice';
+import cartReducer from '../../../src/redux/slices/cart-slice';
 import { Navbar } from '../../../src/components/Navbar';
 import {
   buildProductQuery,
@@ -32,8 +32,8 @@ import type {
 } from '../../../src/features/products/types';
 import { ShopSearch } from '../../../src/components/shop/ShopControls';
 import { ProductCard } from '../../../src/components/products/ProductCard';
-import { ProductExperience } from '../../../src/pages/ProductPage';
-import { ShopPage } from '../../../src/pages/ShopPage';
+import { ProductExperience } from '../../../src/pages/shop/ProductPage';
+import { ShopPage } from '../../../src/pages/shop/ShopPage';
 
 vi.mock('@formkit/auto-animate/react', () => ({ useAutoAnimate: () => [() => undefined] }));
 
@@ -251,7 +251,9 @@ describe('URL and sorting rules', () => {
     );
     expect(clean.toString()).toBe('q=rain&color=pine&inStock=false&sort=price-asc');
     expect(
-      cleanShopParams(new URLSearchParams('size=M&size=999'), metadata, 'outerwear').getAll('size'),
+      cleanShopParams(new URLSearchParams('size=M&size=999'), metadata, 'outerwear').getAll(
+        'size',
+      ),
     ).toEqual(['M']);
   });
   it('excludes sorting from the API query and preserves other repeated values', () => {
@@ -277,9 +279,9 @@ describe('URL and sorting rules', () => {
       'test-1',
     ]);
     expect(original.map((item) => item.id)).toEqual(['test-1', 'test-2']);
-    expect(sortProducts(original, 'discover', ['test-2', 'test-1']).map((item) => item.id)).toEqual(
-      ['test-2', 'test-1'],
-    );
+    expect(
+      sortProducts(original, 'discover', ['test-2', 'test-1']).map((item) => item.id),
+    ).toEqual(['test-2', 'test-1']);
   });
   it('puts unrated products below rated products and uses stable ID ties', () => {
     const unrated = {
@@ -570,7 +572,9 @@ it('clears an incompatible selected size after changing colour', async () => {
     </Provider>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Clay' }));
-  expect(screen.getByText('Choose a size to see its price, SKU and availability.')).toBeTruthy();
+  expect(
+    screen.getByText('Choose a size to see its price, SKU and availability.'),
+  ).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'XL, sold out' }));
   expect(screen.getByText('SKU: WYLD-01-CLA-L')).toBeTruthy();
   await screen.findByText('No reviews yet.');

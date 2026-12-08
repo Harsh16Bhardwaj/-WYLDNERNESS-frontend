@@ -160,7 +160,10 @@ export function ProductCard({
             </button>
           ))}
         </div>
-        <Link to={target} className="inline-block border-b border-ink pb-1 text-sm font-semibold">
+        <Link
+          to={target}
+          className="inline-block border-b border-ink pb-1 text-sm font-semibold"
+        >
           Explore Gear
         </Link>
       </div>
@@ -191,7 +194,7 @@ export function ProductGrid({
 export function ProductSkeletons() {
   return (
     <div className="catalogue-grid" aria-label="Loading products">
-      {Array.from({ length: 6 }, (_, index) => (
+      {Array.from({ length: 6 }, (item, index) => (
         <div key={index} className="motion-safe:animate-pulse">
           <div className="aspect-square bg-accent-light" />
           <div className="mt-4 h-4 w-2/3 bg-accent-light" />

@@ -8,7 +8,9 @@ export function HelpPage() {
       </h1>
       <div className="mt-9 space-y-6">
         <details className="border-b border-line pb-5">
-          <summary className="cursor-pointer font-semibold">Need help with your account?</summary>
+          <summary className="cursor-pointer font-semibold">
+            Need help with your account?
+          </summary>
           <p className="mt-4 leading-relaxed text-muted">
             You can recover your account using a six-digit email code.{' '}
             <Link to="/forgot-password" className="underline">
@@ -26,8 +28,8 @@ export function HelpPage() {
             How do I choose a size or colour?
           </summary>
           <p className="mt-4 leading-relaxed text-muted">
-            Open a product to explore its colour gallery and available sizes or capacities. Images
-            show representative sizes; stock is shown for the selected SKU.
+            Open a product to explore its colour gallery and available sizes or capacities.
+            Images show representative sizes; stock is shown for the selected SKU.
           </p>
         </details>
         <details className="border-b border-line pb-5">
@@ -36,8 +38,8 @@ export function HelpPage() {
           </summary>
           <p className="mt-4 leading-relaxed text-muted">
             WYLDERNESS is a fictional assessment store. Launch reference prices, product
-            specifications, policies and sample reviews are demonstration content. Sample reviews
-            are not verified purchases.
+            specifications, policies and sample reviews are demonstration content. Sample
+            reviews are not verified purchases.
           </p>
         </details>
       </div>

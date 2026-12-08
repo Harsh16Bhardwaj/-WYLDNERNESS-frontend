@@ -1,4 +1,4 @@
-import { AddressBook } from '../components/addresses/AddressBook';
+import { AddressBook } from '../../components/addresses/AddressBook';
 
 export function AddressesPage() {
   return (

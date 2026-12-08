@@ -22,7 +22,9 @@ export function OrderDetails({ order, success = false }: { order: Order; success
         </div>
       )}
       {!success && (
-        <h1 className="mb-6 font-display text-3xl font-bold">The details of your expedition.</h1>
+        <h1 className="mb-6 font-display text-3xl font-bold">
+          The details of your expedition.
+        </h1>
       )}
       <div className="mb-8 flex flex-wrap gap-x-10 gap-y-3 border-y border-line py-5 font-mono text-xs">
         <p>ORDER / {order.id}</p>

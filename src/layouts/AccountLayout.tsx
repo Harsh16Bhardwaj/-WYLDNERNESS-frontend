@@ -25,7 +25,10 @@ export function AccountLayout() {
             Addresses
           </NavLink>
         </nav>
-        <Link to="/" className="ml-4 hidden text-sm text-muted underline md:inline-block md:mt-8">
+        <Link
+          to="/"
+          className="ml-4 hidden text-sm text-muted underline md:inline-block md:mt-8"
+        >
           Back to the outside
         </Link>
       </aside>

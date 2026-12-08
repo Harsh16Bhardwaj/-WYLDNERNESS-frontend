@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { apiRequest, toApiError } from '../../lib/api-client';
-import type { RequestStatus, CollectionGroup } from '../products/types';
+import type { RequestStatus, CollectionGroup } from '../../features/products/types';
 
 export interface NavigationProduct {
   id: string;
@@ -47,7 +47,7 @@ export const fetchNavigation = createAsyncThunk<
   }
 >(
   'navigation/fetch',
-  async (_, { rejectWithValue, signal }) => {
+  async (input, { rejectWithValue, signal }) => {
     try {
       return await apiRequest('/navigation', { signal });
     } catch (error) {
@@ -55,7 +55,7 @@ export const fetchNavigation = createAsyncThunk<
     }
   },
   {
-    condition: (_, { getState }) =>
+    condition: (input, { getState }) =>
       !['loading', 'succeeded'].includes(getState().navigation.status),
   },
 );

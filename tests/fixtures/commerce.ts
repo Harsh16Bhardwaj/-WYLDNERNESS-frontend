@@ -1,7 +1,8 @@
 import type { CartItem, CartQuote } from '../../src/features/cart/types';
 import type { Address } from '../../src/features/addresses/types';
-import type { User } from '../../src/features/auth/auth-slice';
+import type { User } from '../../src/redux/slices/auth-slice';
 import type { Order, TrackingResponse } from '../../src/features/orders/types';
+import type { ProductDetail } from '../../src/features/products/types';
 
 export const shopper: User = {
   id: 'shopper-1',
@@ -26,6 +27,67 @@ export const cartItem: CartItem = {
   compareAtPriceMinor: 700000,
   quantity: 1,
   maxOrderQuantity: 5,
+};
+
+export const productDetail: ProductDetail = {
+  id: cartItem.productId,
+  slug: cartItem.slug,
+  name: cartItem.name,
+  category: { id: 'shells', slug: 'shells', name: 'Shells' },
+  collectionGroup: 'wear',
+  shortDescription: 'Fictional trail gear.',
+  badge: null,
+  startingPriceMinor: cartItem.priceMinor,
+  compareAtPriceMinor: 700000,
+  discountPercent: 10,
+  priceRangeMinor: { min: cartItem.priceMinor, max: cartItem.priceMinor },
+  rating: { average: null, count: 0, includesDemoReviews: false },
+  defaultColor: 'pine',
+  mainImageUrl: cartItem.imageUrl,
+  colors: [],
+  matchingVariantIds: [cartItem.variantId],
+  availability: 'in_stock',
+  description: 'A test product returned by the API.',
+  features: [],
+  materials: [],
+  specifications: {},
+  specificationStatus: 'fictional',
+  care: [],
+  gender: 'unisex',
+  fit: null,
+  sizeGuideId: null,
+  defaultVariantId: cartItem.variantId,
+  variants: [
+    {
+      id: cartItem.variantId,
+      sku: cartItem.sku,
+      options: { color: cartItem.color, size: cartItem.size },
+      colorHex: '#34483e',
+      priceMinor: cartItem.priceMinor,
+      compareAtPriceMinor: 700000,
+      availableStock: 5,
+      maxOrderQuantity: cartItem.maxOrderQuantity,
+      availability: 'in_stock',
+      weightG: null,
+      primaryImageUrl: cartItem.imageUrl,
+    },
+  ],
+  galleryByColor: {},
+  personalization: {
+    activities: [],
+    seasons: [],
+    conditions: [],
+    tripDuration: [],
+    carryStyle: '',
+    useCase: '',
+  },
+  shipping: {
+    dispatchDays: [2, 3],
+    returnDays: 7,
+    warrantyMonths: 0,
+    policyStatus: 'fictional',
+  },
+  relatedProductIds: [],
 };
 export const address: Address = {
   id: 'address-1',

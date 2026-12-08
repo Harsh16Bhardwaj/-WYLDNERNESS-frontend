@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { fetchSession } from './auth-slice';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { fetchSession } from '../../redux/slices/auth-slice';
 import { PageState } from '../../components/PageState';
 import { safeReturnPath } from '../../lib/navigation';
 

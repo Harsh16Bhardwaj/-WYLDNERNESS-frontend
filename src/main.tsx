@@ -2,9 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { RouterProvider } from 'react-router-dom';
-import { store } from './app/store';
-import { router } from './app/router';
-import { fetchSession } from './features/auth/auth-slice';
+import { store } from './redux/store';
+import { router } from './router';
+import { fetchSession } from './redux/slices/auth-slice';
 import './styles.css';
 
 void store.dispatch(fetchSession());

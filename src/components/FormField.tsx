@@ -11,6 +11,14 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
 export function FormField({ label, error, hint, name, type = 'text', ...props }: Props) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
+  const inputType = isPassword && visible ? 'text' : type;
+  let descriptionId: string | undefined;
+
+  if (error) {
+    descriptionId = `${name}-error`;
+  } else if (hint) {
+    descriptionId = `${name}-hint`;
+  }
 
   return (
     <div>
@@ -22,16 +30,18 @@ export function FormField({ label, error, hint, name, type = 'text', ...props }:
           {...props}
           id={name}
           name={name}
-          type={isPassword && visible ? 'text' : type}
+          type={inputType}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined}
+          aria-describedby={descriptionId}
           className={`form-input ${isPassword ? 'pr-12' : ''} ${error ? 'border-rust' : ''}`}
         />
         {isPassword && (
           <button
             type="button"
             className="absolute right-4 top-3 text-muted"
-            aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+            aria-label={
+              visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`
+            }
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
           >

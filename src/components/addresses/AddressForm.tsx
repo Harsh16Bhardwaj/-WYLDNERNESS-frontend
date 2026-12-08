@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { addAddress, updateAddress } from '../../features/addresses/addresses-slice';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { addAddress, updateAddress } from '../../redux/slices/addresses-slice';
 import {
   addressSchema,
   emptyAddress,

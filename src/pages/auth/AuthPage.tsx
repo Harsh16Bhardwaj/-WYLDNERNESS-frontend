@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FiLock } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import {
   clearAuthError,
   beginAuth,
   sessionReceived,
   authFailed,
-} from '../features/auth/auth-slice';
-import { loginSchema, registerSchema } from '../features/auth/auth.schema';
-import { safeReturnPath } from '../lib/navigation';
-import { apiRequest, toApiError } from '../lib/api-client';
-import type { User } from '../features/auth/auth-slice';
-import { FormField } from '../components/FormField';
+} from '../../redux/slices/auth-slice';
+import { loginSchema, registerSchema } from '../../features/auth/auth.schema';
+import { safeReturnPath } from '../../lib/navigation';
+import { apiRequest, toApiError } from '../../lib/api-client';
+import type { User } from '../../redux/slices/auth-slice';
+import { FormField } from '../../components/FormField';
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const registerMode = mode === 'register';
@@ -104,8 +104,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       });
       dispatch(sessionReceived(user));
       const onboarding =
-        returnTo === '/' ? '/onboarding' : `/onboarding?redirect=${encodeURIComponent(returnTo)}`;
-      navigate(registerMode ? onboarding : returnTo, { replace: true });
+        returnTo === '/'
+          ? '/onboarding'
+          : `/onboarding?redirect=${encodeURIComponent(returnTo)}`;
+      const needsOnboarding = user.onboardingStatus === 'pending';
+      navigate(needsOnboarding ? onboarding : returnTo, { replace: true });
     } catch (error) {
       dispatch(authFailed(toApiError(error)));
     }
@@ -188,7 +191,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           disabled={pending}
         />
         {!registerMode && (
-          <Link className="block text-right text-sm text-accent underline" to="/forgot-password">
+          <Link
+            className="block text-right text-sm text-accent underline"
+            to="/forgot-password"
+          >
             Forgot password?
           </Link>
         )}
