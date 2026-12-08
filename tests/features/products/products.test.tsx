@@ -32,6 +32,7 @@ import type {
 } from '../../../src/features/products/types';
 import { ShopSearch } from '../../../src/components/shop/ShopControls';
 import { ProductCard } from '../../../src/components/products/ProductCard';
+import { CartProvider } from '../../../src/components/cart/CartDrawer';
 import { ProductExperience } from '../../../src/pages/shop/ProductPage';
 import { ShopPage } from '../../../src/pages/shop/ShopPage';
 
@@ -520,6 +521,31 @@ it('changes card imagery, price and destination without navigating on a swatch',
 });
 
 describe('product card quick add', () => {
+  it.each(['/', '/shop'])('opens the bag after a successful card addition on %s', async (path) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(response(product));
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    const store = configureStore({ reducer: { cart: cartReducer, auth: authReducer } });
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[path]}>
+          <CartProvider><ProductCard product={product} /></CartProvider>
+        </MemoryRouter>
+      </Provider>,
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Your bag (1)' });
+    expect(drawer).toHaveProperty('open', true);
+    expect(store.getState().cart.items[0]?.variantId).toBe('v-1');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Continue Shopping' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
   function renderCard(summary: ProductSummary = product) {
     const store = configureStore({ reducer: { cart: cartReducer } });
     render(

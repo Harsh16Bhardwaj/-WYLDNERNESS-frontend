@@ -8,6 +8,7 @@ import { apiRequest, toApiError } from '../../lib/api-client';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { addItem } from '../../redux/slices/cart-slice';
 import { createCartItem } from '../../features/cart/cart-item';
+import { useCartDrawer } from '../cart/CartDrawer';
 
 export function GearImage({
   src,
@@ -95,6 +96,7 @@ export function ProductRating({ rating }: { rating: RatingSummary }) {
 
 function QuickAdd({ product, color }: { product: ProductSummary; color: string }) {
   const dispatch = useAppDispatch();
+  const { openCart } = useCartDrawer();
   const cartItems = useAppSelector((state) => state.cart.items);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [variantId, setVariantId] = useState('');
@@ -143,6 +145,7 @@ function QuickAdd({ product, color }: { product: ProductSummary; color: string }
       }
 
       dispatch(addItem(createCartItem(detail, { ...variant, maxOrderQuantity: limit })));
+      openCart();
       setMessage(`Added ${variant.options.color} / ${variant.options.size} to your bag.`);
     } catch (error) {
       setError(toApiError(error).message);
