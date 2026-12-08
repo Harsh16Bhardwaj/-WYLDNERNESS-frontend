@@ -366,6 +366,41 @@ describe('request lifecycle', () => {
 });
 
 describe('debounced search', () => {
+  it('waits for Enter outside the shop and gives each search input a unique label target', async () => {
+    vi.useFakeTimers();
+    const commit = vi.fn();
+    render(<><ShopSearch query="" commit={commit} live={false} /><ShopSearch query="" commit={commit} live={false} /></>);
+    const inputs = screen.getAllByRole('textbox') as HTMLInputElement[];
+    expect(inputs[0]!.id).not.toBe(inputs[1]!.id);
+    fireEvent.change(inputs[0]!, { target: { value: 'shell' } });
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect(commit).not.toHaveBeenCalled();
+    fireEvent.submit(inputs[0]!.closest('form')!);
+    expect(commit).toHaveBeenCalledExactlyOnceWith('shell');
+  });
+
+  it('restores a URL query without writing the previous draft back into the URL', async () => {
+    vi.useFakeTimers();
+    const commit = vi.fn();
+    const view = render(<ShopSearch query="rain" commit={commit} />);
+    view.rerender(<ShopSearch query="merino" commit={commit} />);
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('merino');
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect(commit).not.toHaveBeenCalled();
+  });
+
+  it('discards a pending user draft when browser navigation restores another query', async () => {
+    vi.useFakeTimers();
+    const commit = vi.fn();
+    const view = render(<ShopSearch query="rain" commit={commit} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'shell' } });
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    view.rerender(<ShopSearch query="merino" commit={commit} />);
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('merino');
+    expect(commit).not.toHaveBeenCalled();
+  });
+
   it('commits after 300ms and clears pending text immediately', async () => {
     vi.useFakeTimers();
     const commit = vi.fn();
@@ -400,6 +435,68 @@ describe('debounced search', () => {
     await act(() => vi.advanceTimersByTimeAsync(300));
     expect(commit).toHaveBeenCalledExactlyOnceWith('rain', true);
   });
+
+  it('uses the latest URL callback without restarting a pending user edit', async () => {
+    vi.useFakeTimers();
+    const oldCommit = vi.fn();
+    const latestCommit = vi.fn();
+    const view = render(<ShopSearch query="rain" commit={oldCommit} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'shell' } });
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    view.rerender(<ShopSearch query="rain" commit={latestCommit} />);
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(oldCommit).not.toHaveBeenCalled();
+    expect(latestCommit).toHaveBeenCalledExactlyOnceWith('shell', true);
+  });
+});
+
+it('keeps homepage-to-shop search stable with the real navbar and shop mounted together', async () => {
+  vi.useFakeTimers();
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input);
+    if (url.endsWith('/navigation')) return response({ groups: [] });
+    if (url.endsWith('/categories')) return response(metadata);
+    if (url.endsWith('/coupons/available')) return response({ offers: [] });
+    return response({ items: [product], totalItems: 1 });
+  });
+  const store = configureStore({ reducer: { products: productsReducer, navigation: navigationReducer, auth: authReducer, cart: cartReducer } });
+  function Journey() {
+    const location = useLocation();
+    const navigate = useNavigate();
+    return <>
+      <Navbar />
+      <output aria-label="Search URL">{location.pathname}{location.search}</output>
+      <button onClick={() => navigate('/shop?q=merino')}>Restore saved search</button>
+      <Routes><Route path="/" element={<p>Homepage</p>} /><Route path="/shop" element={<ShopPage />} /></Routes>
+    </>;
+  }
+  await act(async () => {
+    render(<Provider store={store}><MemoryRouter><Journey /></MemoryRouter></Provider>);
+  });
+  const homeInput = screen.getAllByRole('textbox')[0]!;
+  fireEvent.change(homeInput, { target: { value: 'rain' } });
+  await act(async () => fireEvent.submit(homeInput.closest('form')!));
+  expect(screen.getByLabelText('Search URL').textContent).toBe('/shop?q=rain');
+  // Header searches are unmounted on the shop; only the active toolbar can write its URL.
+  expect(screen.getAllByRole('textbox')).toHaveLength(1);
+  await act(() => vi.advanceTimersByTimeAsync(900));
+  expect(screen.getByLabelText('Search URL').textContent).toBe('/shop?q=rain');
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'shell' } });
+  await act(() => vi.advanceTimersByTimeAsync(150));
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'shell jacket' } });
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  expect(screen.getByLabelText('Search URL').textContent).toBe('/shop?q=shell+jacket');
+  const count = fetch.mock.calls.filter(([url]) => String(url).includes('/products?')).length;
+  await act(() => vi.advanceTimersByTimeAsync(1200));
+  expect(fetch.mock.calls.filter(([url]) => String(url).includes('/products?'))).toHaveLength(count);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'unfinished' } });
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Restore saved search' })));
+  await act(() => vi.advanceTimersByTimeAsync(900));
+  expect(screen.getByLabelText('Search URL').textContent).toBe('/shop?q=merino');
+  expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('merino');
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Clear search' })));
+  await act(() => vi.advanceTimersByTimeAsync(600));
+  expect(screen.getByLabelText('Search URL').textContent).toBe('/shop');
 });
 
 it('changes card imagery, price and destination without navigating on a swatch', async () => {

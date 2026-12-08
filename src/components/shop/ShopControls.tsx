@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { FiSearch, FiX } from 'react-icons/fi';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
-import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { explorerOptions } from '../../features/preferences/options';
 import { toggleQueryValues } from '../../features/products/shop-query';
 import type { CategoriesResponse } from '../../features/products/types';
@@ -12,28 +11,51 @@ import { CategorySketch } from '../Illustrations';
 export function ShopSearch({
   query,
   commit,
+  live = true,
 }: {
   query: string;
   commit: (value: string, replace?: boolean) => void;
+  live?: boolean;
 }) {
   const [draft, setDraft] = useState(query);
-  const debounced = useDebouncedValue(draft);
-  const submitted = useRef(false);
+  const inputId = useId();
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestCommit = useRef(commit);
+
+  function cancelPending() {
+    if (timer.current !== null) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+  }
+
+  useEffect(() => {
+    latestCommit.current = commit;
+  }, [commit]);
 
   // Follow URL changes such as Back/Forward or leaving the shop.
   useEffect(() => {
+    cancelPending();
     setDraft(query);
   }, [query]);
 
-  // Enter and Clear commit immediately, so a pending debounce must not overwrite them.
-  useEffect(() => {
-    if (!submitted.current && debounced === draft && debounced !== query) {
-      commit(debounced, true);
+  useEffect(() => cancelPending, []);
+
+  // Only user edits schedule URL writes. Restoring a URL must never submit an old draft.
+  function change(value: string) {
+    cancelPending();
+    setDraft(value);
+    if (live && value.trim() !== query) {
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        latestCommit.current(value, true);
+      }, 300);
     }
-  }, [debounced, draft, query, commit]);
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
-    submitted.current = true;
+    cancelPending();
     commit(draft);
   }
 
@@ -44,15 +66,14 @@ export function ShopSearch({
       className="flex min-h-11 w-full items-center rounded-lg border border-control bg-white transition focus-within:border-ink focus-within:ring-4 focus-within:ring-pine/20"
     >
       <FiSearch className="ml-4 shrink-0 text-muted" aria-hidden="true" />
-      <label className="sr-only" htmlFor="gear-search">
+      <label className="sr-only" htmlFor={inputId}>
         Search gear
       </label>
       <input
-        id="gear-search"
+        id={inputId}
         value={draft}
         onChange={(event) => {
-          submitted.current = false;
-          setDraft(event.target.value);
+          change(event.target.value);
         }}
         maxLength={120}
         placeholder="Search jackets, tents, packs…"
@@ -63,7 +84,7 @@ export function ShopSearch({
           type="button"
           aria-label="Clear search"
           onClick={() => {
-            submitted.current = true;
+            cancelPending();
             setDraft('');
             commit('');
           }}

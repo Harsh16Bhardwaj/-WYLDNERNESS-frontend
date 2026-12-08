@@ -107,7 +107,9 @@ export function ShopPage() {
         next.delete('q');
       }
 
-      setParams(next, { replace });
+      if (next.toString() !== params.toString()) {
+        setParams(next, { replace });
+      }
     },
     [params, setParams],
   );

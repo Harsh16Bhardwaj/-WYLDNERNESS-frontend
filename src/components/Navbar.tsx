@@ -52,7 +52,10 @@ export function Navbar() {
       }
 
       const path = onShop ? location.pathname : '/shop';
-      navigate(`${path}${next.size ? `?${next}` : ''}`, { replace });
+      const target = `${path}${next.size ? `?${next}` : ''}`;
+      if (target !== `${location.pathname}${location.search}`) {
+        navigate(target, { replace });
+      }
     },
     [onShop, location.pathname, location.search, navigate],
   );
@@ -128,12 +131,14 @@ export function Navbar() {
             WYLDERNESS
           </span>
         </Link>
-        <div
-          className={`hidden w-64 lg:w-80 ${onShop ? '' : 'md:block'}`}
-          onMouseEnter={() => setOpen(false)}
-        >
-          <ShopSearch query={query} commit={commitSearch} />
-        </div>
+        {!onShop && (
+          <div
+            className="hidden min-w-0 flex-1 md:block md:max-w-md xl:max-w-xl"
+            onMouseEnter={() => setOpen(false)}
+          >
+            <ShopSearch query={query} commit={commitSearch} live={false} />
+          </div>
+        )}
         <nav
           aria-label="Main navigation"
           className="hidden items-center text-sm font-medium md:flex"
@@ -211,9 +216,11 @@ export function Navbar() {
           {mobile ? <FiX size={23} /> : <FiMenu size={23} />}
         </button>
       </div>
-      <div className={`px-4 pb-3 md:hidden ${onShop ? 'hidden' : ''}`}>
-        <ShopSearch query={query} commit={commitSearch} />
-      </div>
+      {!onShop && (
+        <div className="px-4 pb-3 md:hidden">
+          <ShopSearch query={query} commit={commitSearch} live={false} />
+        </div>
+      )}
       {open && (
         <div
           id="shop-mega-menu"
