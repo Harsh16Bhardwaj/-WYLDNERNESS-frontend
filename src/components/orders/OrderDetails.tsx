@@ -8,6 +8,9 @@ import { formatMoney } from '../../lib/currency';
 
 // Items scroll inside their own panel so tracking, delivery and the summary stay in view.
 export function OrderDetails({ order, success = false }: { order: Order; success?: boolean }) {
+  // The two tent IDs come from the catalogue; order names are purchase snapshots.
+  const hasTent = order.items.some((item) => item.productId === 'wyld-08' || item.productId === 'wyld-19');
+
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -82,6 +85,25 @@ export function OrderDetails({ order, success = false }: { order: Order; success
           </section>
         </aside>
       </div>
+      {success && hasTent && (
+        <details key={order.id} className="card mt-5 overflow-hidden p-5">
+          <summary className="cursor-pointer rounded-sm text-sm text-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pine">
+            One last camping tip…
+          </summary>
+          <div className="mt-5 flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+            <div aria-hidden="true" className="flex shrink-0 items-end gap-3 rounded-xl bg-accent-light px-6 py-4 text-5xl">
+              <span>⛺</span>
+              <span className="camping-bear inline-block">🐻</span>
+              <span className="text-3xl">🏋️</span>
+            </div>
+            <div>
+              <p className="font-display text-lg font-semibold">This tent won't save you from a bear.</p>
+              <p className="mt-1 text-sm">But gym will. Go to gym. 💪</p>
+              <p className="mt-2 text-xs text-muted">Source: a bear with a gym membership. Just kidding. Please don't test this.</p>
+            </div>
+          </div>
+        </details>
+      )}
     </div>
   );
 }

@@ -198,11 +198,18 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  details[open] .camping-bear {
+    animation: camping-bear-dance 0.65s ease-in-out 6;
+  }
   .preference-option {
     transition:
       background-color 120ms ease,
       border-color 120ms ease;
   }
+}
+@keyframes camping-bear-dance {
+  0%, 100% { transform: rotate(-12deg) translateY(0); }
+  50% { transform: rotate(12deg) translateY(-10px); }
 }
 
 .shop-shell {
