@@ -253,7 +253,7 @@ export function HomePage() {
         {offers.length > 0 && (
           <section className="mt-16" aria-label="Offers">
             <p className="label-mono mb-3">Offers / Use at checkout</p>
-            <div className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
+            <div className="grid grid-cols-2 border-y border-line bg-white lg:grid-cols-4">
               {offers.map((offer, index) => (
                 <article
                   key={offer.code}

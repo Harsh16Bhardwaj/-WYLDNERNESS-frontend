@@ -294,6 +294,10 @@ meter {
   padding-bottom: max(24px, env(safe-area-inset-bottom));
   border: 0;
 }
+.cart-drawer,
+.coupon-drawer {
+  background: white;
+}
 .floating-cart-bar {
   position: fixed;
   inset: auto 16px calc(12px + env(safe-area-inset-bottom));

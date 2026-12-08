@@ -159,7 +159,7 @@ export function CouponDrawer({ open, close }: { open: boolean; close: () => void
         {offers.map((offer) => (
           <article
             key={offer.code}
-            className={`border p-5 ${offer.code === recommended ? 'border-pine bg-lichen/10' : 'border-line bg-white'}`}
+            className={`rounded-lg border bg-white p-5 ${offer.code === recommended ? 'border-pine' : 'border-line'}`}
           >
             {offer.code === recommended && (
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-pine">

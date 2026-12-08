@@ -106,7 +106,7 @@ describe('trek packing checklist', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Packed: Walking poles' }));
     await user.type(screen.getByLabelText('Item name'), 'Head torch');
     await user.click(screen.getByRole('button', { name: 'Add item to checklist' }));
-    await user.click(screen.getByRole('button', { name: 'Add needed gear to bag' }));
+    await user.click(screen.getByRole('button', { name: 'Add gear to bag' }));
     await screen.findByText('2 gear items added to your bag.');
 
     expect(store.getState().cart.items.map((item) => item.variantId)).toEqual([
@@ -114,7 +114,7 @@ describe('trek packing checklist', () => {
       'wayfarer-cap-default',
     ]);
     expect(store.getState().cart.items.every((item) => item.quantity === 1)).toBe(true);
-    await user.click(screen.getByRole('button', { name: 'Add needed gear to bag' }));
+    await user.click(screen.getByRole('button', { name: 'Add gear to bag' }));
     await screen.findByText('0 gear items added to your bag. 2 already in your bag.');
     expect(store.getState().cart.items).toHaveLength(2);
   });
@@ -131,13 +131,13 @@ describe('trek packing checklist', () => {
     const user = userEvent.setup();
     const { store } = renderChecklist();
     await user.click(screen.getByRole('button', { name: /Forest & day trails/ }));
-    await user.click(screen.getByRole('button', { name: 'Add needed gear to bag' }));
+    await user.click(screen.getByRole('button', { name: 'Add gear to bag' }));
     await screen.findByRole('alert');
     expect(store.getState().cart.items).toHaveLength(0);
     expect(screen.getByText('Day pack')).toBeDefined();
 
     offline = false;
-    await user.click(screen.getByRole('button', { name: 'Add needed gear to bag' }));
+    await user.click(screen.getByRole('button', { name: 'Add gear to bag' }));
     await screen.findByText('4 gear items added to your bag.');
     expect(store.getState().cart.items).toHaveLength(4);
   });
@@ -153,7 +153,7 @@ describe('trek packing checklist', () => {
     const user = userEvent.setup();
     const { store } = renderChecklist();
     await user.click(screen.getByRole('button', { name: /Forest & day trails/ }));
-    await user.click(screen.getByRole('button', { name: 'Add needed gear to bag' }));
+    await user.click(screen.getByRole('button', { name: 'Add gear to bag' }));
     await screen.findByText(/Default option unavailable: source-flask/);
     expect(store.getState().cart.items).toHaveLength(3);
     expect(store.getState().cart.items.some((item) => item.productId === 'source-flask')).toBe(

@@ -33,7 +33,7 @@ export function offerCondition(coupon: Coupon) {
   return `${coupon.customerType === 'new' ? 'First order, ' : ''}${minimum}${scope}`;
 }
 
-export function CouponCode({ code, light = false }: { code: string; light?: boolean }) {
+export function CouponCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -50,7 +50,7 @@ export function CouponCode({ code, light = false }: { code: string; light?: bool
     <button
       onClick={copy}
       aria-label={`Copy code ${code}`}
-      className={`flex w-fit items-center gap-3 rounded-md border border-dashed px-3 py-1.5 font-mono text-xs tracking-[0.12em] ${light ? 'border-white/60 hover:bg-white/10' : 'border-pine/60 hover:bg-white'}`}
+      className="flex w-fit items-center gap-3 rounded-md border border-dashed border-pine/60 bg-white px-3 py-1.5 font-mono text-xs tracking-[0.12em] text-pine hover:border-pine"
     >
       {code}
       <span className="text-[10px] opacity-70">{copied ? 'Copied ✓' : 'Copy'}</span>
@@ -96,7 +96,7 @@ export function OfferBanner() {
     <section
       aria-roledescription="carousel"
       aria-label="Current offers"
-      className="relative mb-6 h-40 overflow-hidden rounded-lg bg-pine text-white sm:h-44"
+      className="relative mb-6 h-40 overflow-hidden rounded-lg border border-line bg-white text-ink sm:h-44"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -113,16 +113,16 @@ export function OfferBanner() {
             className={`absolute inset-0 flex transition-opacity duration-700 ${active ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
           >
             <div className="flex min-w-0 flex-1 flex-col justify-center px-6 sm:px-10">
-              <p className="label-mono text-white/70">
+              <p className="label-mono text-muted">
                 Offer 0{offerIndex + 1} / 0{offers.length} · {coupon.title}
               </p>
-              <h2 className="mt-2 font-display text-3xl font-medium sm:text-4xl">
+              <h2 className="mt-2 font-display text-3xl font-medium text-pine sm:text-4xl">
                 {offerHeadline(coupon)}
               </h2>
-              <p className="mt-1 text-sm text-white/80 first-letter:uppercase">
+              <p className="mt-1 text-sm text-muted first-letter:uppercase">
                 {offerCondition(coupon)}
               </p>
-              <div className="mt-3">{active && <CouponCode code={offer.code} light />}</div>
+              <div className="mt-3">{active && <CouponCode code={offer.code} />}</div>
             </div>
             <div className="hidden h-full sm:flex">
               {photoPairs[offerIndex % photoPairs.length]!.map((photo) => (
@@ -144,7 +144,7 @@ export function OfferBanner() {
             aria-label={`Show offer ${offerIndex + 1}`}
             aria-current={offerIndex === index}
             onClick={() => setIndex(offerIndex)}
-            className={`h-0.5 transition-all ${offerIndex === index ? 'w-8 bg-white' : 'w-4 bg-white/40'}`}
+            className={`h-0.5 transition-all ${offerIndex === index ? 'w-8 bg-pine' : 'w-4 bg-pine/25'}`}
           />
         ))}
       </div>

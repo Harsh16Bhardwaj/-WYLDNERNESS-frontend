@@ -18,7 +18,7 @@ export function QuantitySelector({
 }) {
   return (
     <div
-      className="inline-flex items-center rounded-lg border border-ink/30 bg-white"
+      className="inline-flex items-center rounded-md border border-line bg-white"
       aria-label="Quantity controls"
     >
       <button
@@ -69,40 +69,35 @@ export function CartItems({
         return (
           <li
             key={item.variantId}
-            className="card p-3 sm:p-4"
+            className={`rounded-lg border border-line bg-white transition-colors hover:border-pine/30 ${compact ? 'p-3' : 'p-3 sm:p-5'}`}
             aria-label={`${item.name}, ${item.color}, ${item.size}`}
           >
             <div className="flex gap-3 sm:gap-4">
               <Link
                 to={productLink}
-                className={`${compact ? 'h-20 w-20' : 'h-24 w-24 sm:h-28 sm:w-28'} shrink-0 overflow-hidden rounded-lg bg-accent-light`}
+                className={`${compact ? 'h-20 w-20' : 'h-24 w-24 sm:h-36 sm:w-32'} shrink-0 overflow-hidden rounded-md bg-accent-light`}
               >
                 <GearImage
                   src={item.imageUrl}
                   alt={item.name}
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-contain p-2"
                 />
               </Link>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <Link to={productLink} className="font-display font-bold leading-snug hover:text-pine">
+                  <Link to={productLink} className="font-display text-sm font-medium leading-snug hover:text-pine sm:text-base">
                     {item.name}
                   </Link>
-                  <strong className="shrink-0 font-display text-deal">
+                  <strong className="shrink-0 font-display text-sm font-semibold text-pine sm:text-base">
                     {formatMoney(unitPrice * item.quantity)}
                   </strong>
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs capitalize">
-                  <span className="rounded-full bg-accent-light px-2 py-0.5">{item.color}</span>
-                  <span className="rounded-full bg-accent-light px-2 py-0.5">Size {item.size}</span>
-                  {!compact && (
-                    <span className="px-1 py-0.5 normal-case text-muted">
-                      {formatMoney(unitPrice)} each
-                    </span>
-                  )}
+                  <span className="rounded-sm border border-line px-2 py-0.5 text-muted">{item.color}</span>
+                  <span className="rounded-sm border border-line px-2 py-0.5 text-muted">Size {item.size}</span>
                 </div>
                 {!compact && (
-                  <div className="mt-2">
+                  <div className="mt-3">
                     <ProductPrice
                       price={unitPrice}
                       reference={
@@ -138,11 +133,11 @@ export function CartItems({
                       />
                       <button
                         onClick={() => dispatch(removeItem(item.variantId))}
-                        className="flex min-h-9 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted hover:bg-rust/10 hover:text-rust"
+                        className="ml-auto flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted hover:bg-rust/10 hover:text-rust sm:ml-0 sm:px-3"
                         aria-label={`Remove ${item.name}`}
                       >
                         <FiTrash2 aria-hidden="true" />
-                        Remove
+                        <span className="hidden sm:inline">Remove</span>
                       </button>
                     </>
                   )}

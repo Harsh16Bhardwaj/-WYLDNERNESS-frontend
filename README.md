@@ -33,9 +33,9 @@ Optional settings are documented in `.env.example`: `VITE_API_BASE_URL`, `VITE_S
 
 Reviews and logistics are explicitly fictional. No real payment or shipment occurs. Guest checkout redirects use a validated internal destination and preserve the bag through login, registration and optional onboarding.
 
-Latest verification: `npm run check` passed TypeScript checks, **62 tests across nine suites**, and the production build after the storefront and quick-add updates. Tests cover profile edits, checklist persistence/default gear loading, onboarding completion/login redirects, auth isolation, search/filter/navigation interactions, card quick add/size selection/stock limits and the mocked purchase/tracking journey. A regression that redirected onboarding away before its completion screen was fixed. The storefront uses green accents, supplied photography, shopping FAQs and working service links. These component/DOM tests do not replace real-browser visual or deployed end-to-end verification. The production build retains a main-chunk warning above 500 kB.
+Latest verification: `npm run check` passed TypeScript checks, **67 tests across nine suites**, and the production build after the storefront and quick-add updates. Tests cover profile edits, checklist persistence/default gear loading, onboarding completion/login redirects, auth isolation, search/filter/navigation interactions, card quick add/size selection/stock limits, homepage-to-shop search without URL feedback loops, and the mocked purchase/tracking journey. A regression that redirected onboarding away before its completion screen was fixed. The storefront uses green accents, supplied photography, shopping FAQs and working service links. These component/DOM tests do not replace real-browser visual or deployed end-to-end verification. The production build retains a main-chunk warning above 500 kB.
 
-Earlier S03 Chrome checks covered desktop Add to Bag, drawer and cart review. The backend now persists through Prisma/Neon and passed its own 80-test regression run. Production routing and deployed purchase/account smoke checks subsequently passed as described below; the full browser/mobile acceptance walkthrough remains separate. The latest local storefront refinements have not yet been redeployed.
+Earlier S03 Chrome checks covered desktop Add to Bag, drawer and cart review. The backend now persists through Prisma/Neon and passed its own 80-test regression run. Production routing and deployed purchase/account smoke checks subsequently passed as described below; the full browser/mobile acceptance walkthrough remains separate. GitHub pushes do not automatically deploy until the repositories are connected to Vercel; production updates currently use the CLI.
 
 ## Source layout
 
@@ -92,3 +92,9 @@ Vercel project: wylderness-frontend, connected locally through the ignored .verc
 No database, SMTP or authentication secrets belong in this project. The .vercelignore file excludes local environments, runtime data and build output from deployment uploads. Production is configured; preview deployments do not have a separate backend/database configuration. These deployments were created through the CLI; automatic Git deployments have not been connected.
 
 Deployment checks passed: direct page reloads, proxied catalogue/product APIs, a browser journey from catalogue to product/bag/cart and the checkout sign-in redirect, plus the deployed backend API purchase/account smoke test. Temporary test records were removed and purchased stock restored. Real email delivery was not exercised.
+
+## Search and cart refinements
+
+Search URL updates are scheduled only by user input. Restoring a URL cancels pending typing; Enter and Clear commit immediately. Homepage searches wait for Enter, and header searches unmount on shop pages so only the toolbar can submit live searches. Each rendered search input has its own accessible label ID.
+
+The bag uses clearer item cards, an order-summary panel and mobile checkout controls. Coupon banners, offer cards and coupon dialogs use white surfaces with pine accents. Prices, availability, coupons and checkout validation remain API-owned.

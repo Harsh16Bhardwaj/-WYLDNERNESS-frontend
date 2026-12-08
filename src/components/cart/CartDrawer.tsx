@@ -48,11 +48,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       >
         {count ? (
           <>
+            <p className="my-5 text-sm leading-relaxed text-muted">Your trail essentials, all in one place. Review your selection before checkout.</p>
             <CartItems compact />
-            <div className="sticky bottom-0 border-t border-line bg-canvas py-5">
+            <div className="sticky bottom-0 mt-5 border-t border-line bg-white py-5">
               <div className="mb-4 flex justify-between font-semibold">
                 <span>Subtotal</span>
-                <span className="font-display text-deal">{formatMoney(subtotal)}</span>
+                <span className="font-display text-xl text-pine">{formatMoney(subtotal)}</span>
               </div>
               <Link
                 to="/cart"

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
+import { FiArrowLeft, FiArrowRight, FiCheck, FiShoppingBag } from 'react-icons/fi';
 import { useAppSelector } from '../../redux/hooks';
 import { selectCanCheckout, selectCartItemCount } from '../../redux/slices/cart-slice';
 import { CartItems } from '../../components/cart/CartItems';
@@ -37,25 +37,35 @@ export function CartPage() {
   }
 
   return (
-    <section className="mx-auto flex h-full max-w-7xl flex-col px-4 pt-5 sm:px-6 lg:px-8">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-medium">
-          Your bag{' '}
-          <span className="text-base font-medium text-muted">
-            ({count} {count === 1 ? 'item' : 'items'})
-          </span>
-        </h1>
-        <Link to="/shop" className="flex items-center gap-2 text-sm font-medium text-pine">
+    <section className="mx-auto flex h-full max-w-7xl flex-col px-4 pt-5 sm:px-6 lg:px-8 lg:pt-7">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
+        <div>
+          <p className="label-mono mb-2 flex items-center gap-2 text-pine">
+            <FiShoppingBag aria-hidden="true" /> Selected for the outside
+          </p>
+          <h1 className="flex items-center gap-3 font-display text-3xl font-medium sm:text-4xl">
+            Your bag
+            <span className="rounded-full border border-pine/20 bg-white px-3 py-1 font-sans text-xs font-medium text-pine">
+              {count} {count === 1 ? 'item' : 'items'}
+            </span>
+          </h1>
+          <p className="mt-2 text-xs text-muted sm:text-sm">Good gear. A little further from the everyday.</p>
+        </div>
+        <Link to="/shop" className="quiet-link text-xs text-pine">
           <FiArrowLeft aria-hidden="true" />
           Continue Shopping
         </Link>
       </div>
-      <div className="grid min-h-0 flex-1 gap-6 md:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid min-h-0 flex-1 gap-5 md:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:grid-cols-[minmax(0,1fr)_370px]">
         <div className="min-h-0 overflow-y-auto pb-4 pr-1">
+          <div className="mb-3 flex items-center justify-between gap-3 text-[11px] text-muted">
+            <span className="label-mono">Your selection</span>
+            <span className="flex items-center gap-1.5"><FiCheck aria-hidden="true" className="text-pine" /> Prices include tax</span>
+          </div>
           <CartItems />
           <CartSuggestions />
         </div>
-        <aside className="hidden min-h-0 flex-col pb-4 md:flex">
+        <aside className="hidden min-h-0 overflow-y-auto pb-4 md:block">
           <CartSummary
             action={
               <button
