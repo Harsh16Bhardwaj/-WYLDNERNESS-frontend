@@ -33,9 +33,7 @@ Optional settings are documented in `.env.example`: `VITE_API_BASE_URL`, `VITE_S
 
 Reviews and logistics are explicitly fictional. No real payment or shipment occurs. Guest checkout redirects use a validated internal destination and preserve the bag through login, registration and optional onboarding.
 
-Latest verification: `npm run check` passed TypeScript checks, **67 tests across nine suites**, and the production build after the storefront and quick-add updates. Tests cover profile edits, checklist persistence/default gear loading, onboarding completion/login redirects, auth isolation, search/filter/navigation interactions, card quick add/size selection/stock limits, homepage-to-shop search without URL feedback loops, and the mocked purchase/tracking journey. A regression that redirected onboarding away before its completion screen was fixed. The storefront uses green accents, supplied photography, shopping FAQs and working service links. These component/DOM tests do not replace real-browser visual or deployed end-to-end verification. The production build retains a main-chunk warning above 500 kB.
-
-Earlier S03 Chrome checks covered desktop Add to Bag, drawer and cart review. The backend now persists through Prisma/Neon and passed its own 80-test regression run. Production routing and deployed purchase/account smoke checks subsequently passed as described below; the full browser/mobile acceptance walkthrough remains separate. GitHub pushes do not automatically deploy until the repositories are connected to Vercel; production updates currently use the CLI.
+Verification uses TypeScript checks and a production build. Automated test suites have been removed at the owner's request. The production build retains a main-chunk warning above 500 kB. Manual browser acceptance remains separate. GitHub pushes do not automatically deploy until the repositories are connected to Vercel; production updates currently use the CLI.
 
 ## Source layout
 
@@ -58,30 +56,28 @@ src/layouts/                   Store, account and authentication layouts
 src/lib/                       API client, currency and safe redirects
 src/styles.css                 Tailwind theme and shared styles
 public/                        Brand, product and editorial assets
-tests/                         All test suites, fixtures and test configuration
 ```
 
 Follow a page's event handler into `src/redux/slices/` and then `src/lib/api-client.ts`. Passwords and recovery codes stay in local form state and go directly to the API. Redux stores public session information, remote catalogue data and commerce state. Committed browsing values live in the URL; sorting stays in the browser. The bag's items and coupon code are restored from and saved to localStorage through `src/features/cart/storage.ts`.
 
-`explorer-options.json` is presentation data, not a product catalogue. The API owns products, current stock and prices. The preference test fixture records the canonical v2.1.0 activity/condition/season/duration identifiers so frontend tests do not require a backend checkout.
+`explorer-options.json` is presentation data, not a product catalogue. The API owns products, current stock and prices.
 
 ## Verification
 
 ```powershell
 npm run typecheck
-npm test
 npm run build
-# Or all three:
+# Or both:
 npm run check
 ```
 
-Tests and test configuration are under `tests/`; production source contains no test files. Builds output to ignored `dist/`. Dependencies, environment files, planning documents and reference collections are excluded from Git.
+Automated test suites and their tooling are not included. Builds output to ignored `dist/`. Dependencies, environment files, planning documents and reference collections are excluded from Git.
 
 The photographic composition follows the [selected visual reference](https://offgrid-field-store.sagecormorant.chatgpt.site/). The supplied WYLDERNESS ridge identity and product metadata are preserved. Editorial mountain/camp images were supplied through that reference's public assets.
 
 ## Page folders
 
-Existing page implementations are grouped under pages/auth (login, recovery, onboarding), pages/account (profile, addresses, orders, tracking), pages/shop (catalogue and product), pages/checkout (bag and checkout) and pages/treks (packing checklist). Home and Help remain at the pages root. Router and test imports point directly to these locations. Page logic stays together as it was before the reverted component/hook extraction. OrdersPage still exports both order history and order detail; ProductPage retains its product experience and reviews.
+Existing page implementations are grouped under pages/auth (login, recovery, onboarding), pages/account (profile, addresses, orders, tracking), pages/shop (catalogue and product), pages/checkout (bag and checkout) and pages/treks (packing checklist). Home and Help remain at the pages root. Router imports point directly to these locations. Page logic stays together as it was before the reverted component/hook extraction. OrdersPage still exports both order history and order detail; ProductPage retains its product experience and reviews.
 
 ## Production deployment
 
