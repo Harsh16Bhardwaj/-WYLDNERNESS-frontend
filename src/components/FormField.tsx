@@ -12,6 +12,10 @@ export function FormField({ label, error, hint, name, type = 'text', ...props }:
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
   const inputType = isPassword && visible ? 'text' : type;
+  // Hidden passwords draw trail stars over the real (transparent) password input.
+  const masked = isPassword && !visible;
+  // The star mask stops at ten characters so it never overlaps the eye button.
+  const maskLength = Math.min(String(props.value ?? '').length, 10);
   let descriptionId: string | undefined;
 
   if (error) {
@@ -25,7 +29,7 @@ export function FormField({ label, error, hint, name, type = 'text', ...props }:
       <label htmlFor={name} className="mb-2 block text-sm font-medium">
         {label}
       </label>
-      <div className="relative">
+      <div className="group relative">
         <input
           {...props}
           id={name}
@@ -33,12 +37,21 @@ export function FormField({ label, error, hint, name, type = 'text', ...props }:
           type={inputType}
           aria-invalid={Boolean(error)}
           aria-describedby={descriptionId}
-          className={`form-input ${isPassword ? 'pr-12' : ''} ${error ? 'border-rust' : ''}`}
+          className={`form-input ${isPassword ? 'pr-12' : ''} ${masked ? 'text-transparent caret-transparent' : ''} ${error ? 'border-rust' : ''}`}
         />
+        {masked && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-4 right-12 flex items-center overflow-hidden whitespace-nowrap text-sm tracking-[0.25em] text-pine"
+          >
+            {'✦'.repeat(maskLength)}
+            <span className="ml-0.5 hidden h-5 w-px animate-pulse bg-ink group-focus-within:inline-block" />
+          </span>
+        )}
         {isPassword && (
           <button
             type="button"
-            className="absolute right-4 top-3 text-muted"
+            className="absolute right-4 top-3.5 text-muted hover:text-ink"
             aria-label={
               visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`
             }

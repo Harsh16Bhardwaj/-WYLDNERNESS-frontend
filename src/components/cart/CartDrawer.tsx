@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FiShoppingBag } from 'react-icons/fi';
+import { FieldContours } from '../Illustrations';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import {
   invalidateQuote,
@@ -49,22 +50,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
           <>
             <CartItems compact />
             <div className="sticky bottom-0 border-t border-line bg-canvas py-5">
-              <div className="mb-1 flex justify-between font-semibold">
-                <span>Merchandise subtotal</span>
-                <span className="text-pine">{formatMoney(subtotal)}</span>
+              <div className="mb-4 flex justify-between font-semibold">
+                <span>Subtotal</span>
+                <span className="font-display text-deal">{formatMoney(subtotal)}</span>
               </div>
-              <p className="mb-5 text-xs text-muted">
-                Current prices, offers and delivery are checked in your full bag.
-              </p>
               <Link
                 to="/cart"
-                className="button-primary block text-center"
+                className="button-primary w-full"
                 onClick={() => setOpen(false)}
               >
                 View Full Bag
               </Link>
               <button
-                className="mt-4 min-h-11 w-full text-sm underline"
+                className="mt-2 min-h-11 w-full text-sm font-medium text-muted hover:text-ink"
                 onClick={() => setOpen(false)}
               >
                 Continue Shopping
@@ -72,15 +70,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
             </div>
           </>
         ) : (
-          <div className="py-16 text-center">
-            <FiShoppingBag className="mx-auto mb-5" size={40} />
-            <p>Your bag is ready for a little adventure.</p>
-            <Link
-              to="/shop"
-              className="button-primary mt-7 inline-block"
-              onClick={() => setOpen(false)}
-            >
-              Explore gear
+          <div className="flex flex-col items-center py-12 text-center">
+            <FieldContours className="w-52" />
+            <p className="font-display text-lg font-medium">Leave room for the journey.</p>
+            <p className="mt-1 text-sm text-muted">Your bag is empty.</p>
+            <Link to="/shop" className="quiet-link mt-6" onClick={() => setOpen(false)}>
+              Explore the collection ↗
             </Link>
           </div>
         )}

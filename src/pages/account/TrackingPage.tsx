@@ -56,7 +56,8 @@ export function TrackingPage() {
     return (
       <PageState
         title={trackingError ? 'Tracking is unavailable' : 'Finding your delivery…'}
-        message={trackingError ?? 'Loading the persisted demonstration timeline.'}
+        message={trackingError ?? 'Loading the latest delivery updates.'}
+        state="missing"
         retry={trackingError ? () => void dispatch(fetchTracking(trackingId)) : undefined}
       />
     );
@@ -71,8 +72,7 @@ export function TrackingPage() {
 
   return (
     <section className="commerce-shell">
-      <p className="eyebrow text-pine">SIMULATED DELIVERY — ASSESSMENT DEMONSTRATION</p>
-      <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">
+      <h1 className="mt-4 font-display text-3xl font-medium sm:text-4xl">
         {delivered ? 'Adventure, delivered.' : 'From the warehouse to your wild.'}
       </h1>
       <div className="my-6 flex flex-wrap gap-4 font-mono text-xs text-muted">
@@ -81,7 +81,7 @@ export function TrackingPage() {
           {tracking.orderId}
         </Link>
       </div>
-      <div className="my-8 border border-line bg-white px-5 py-8 sm:px-8">
+      <div className="card my-8 px-5 py-8 sm:px-8">
         <p className="mb-8 text-lg font-semibold text-pine" role="status">
           {trackingLabels[tracking.status]}
         </p>
@@ -89,9 +89,9 @@ export function TrackingPage() {
         <div className="mt-9 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-6">
           <p className="text-sm text-muted">
             {delivered
-              ? 'All demonstration milestones are complete.'
+              ? 'Delivered. Enjoy the trail.'
               : countdown > 0
-                ? `Next simulated transition in ${countdown}s`
+                ? `Next update in ${countdown}s`
                 : 'Waiting for the next server reconciliation…'}
           </p>
           <div className="flex flex-wrap gap-3">
@@ -126,15 +126,10 @@ export function TrackingPage() {
             {trackingError}
           </p>
         )}
-        <p className="mt-5 text-xs leading-relaxed text-muted">
-          A fixed fictional Maharashtra–Delhi route. No courier, GPS location or actual
-          shipment is connected. Automatic status is checked every five seconds; the demo
-          button sends a real POST request to the backend.
-        </p>
       </div>
       <div className="grid gap-8 md:grid-cols-2">
         <section>
-          <h2 className="mb-5 font-display text-xl font-bold">Along for the journey.</h2>
+          <h2 className="mb-5 font-display text-xl font-medium">Along for the journey.</h2>
           <ul className="space-y-4">
             {tracking.order.items.map((item) => (
               <li key={item.variantId} className="flex items-center gap-4">
@@ -154,7 +149,7 @@ export function TrackingPage() {
           </ul>
         </section>
         <section className="border border-line bg-white p-6">
-          <h2 className="mb-5 font-display text-xl font-bold">The destination.</h2>
+          <h2 className="mb-5 font-display text-xl font-medium">The destination.</h2>
           <AddressText address={tracking.order.shippingAddress} />
           <Link
             to={`/account/orders/${tracking.orderId}`}

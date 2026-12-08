@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { fetchOrder, fetchOrders } from '../../redux/slices/orders-slice';
 import { OrderDetails } from '../../components/orders/OrderDetails';
 import { GearImage } from '../../components/products/ProductCard';
-import { PageState } from '../../components/PageState';
+import { LoadingState, PageState } from '../../components/PageState';
 import { formatMoney } from '../../lib/currency';
 import { trackingLabels } from '../../components/orders/TrackingTimeline';
 
@@ -18,9 +18,7 @@ export function OrdersPage() {
   }, [dispatch, userId]);
 
   if (historyStatus === 'loading' || historyStatus === 'idle') {
-    return (
-      <PageState title="Finding your expeditions…" message="Loading your order history." />
-    );
+    return <LoadingState label="Loading your orders…" />;
   }
   if (historyStatus === 'failed') {
     return (
@@ -28,30 +26,28 @@ export function OrdersPage() {
         title="Your orders couldn't be loaded"
         message={error?.message ?? 'Please try again.'}
         retry={() => void dispatch(fetchOrders())}
+        state="missing"
       />
     );
   }
 
   return (
     <section>
-      <p className="eyebrow text-muted">YOUR FIELD RECORD</p>
-      <h1 className="mb-3 mt-3 font-display text-3xl font-bold">
-        Every adventure starts somewhere.
-      </h1>
-      <p className="mb-8 text-sm text-muted">
-        Your purchase snapshots, saved for the journey.
-      </p>
+      <h1 className="mb-6 font-display text-3xl font-medium">Your orders</h1>
       {!items.length && (
-        <div className="border border-line bg-white p-8">
-          <p className="mb-5 text-muted">No orders yet. The next outside is waiting.</p>
-          <Link className="button-primary inline-block" to="/shop">
-            Explore gear
-          </Link>
+        <div className="card">
+          <PageState
+            compact
+            state="empty"
+            title="No orders yet"
+            message="Your next trip starts with the right gear."
+            action={{ to: '/shop', label: 'Shop gear' }}
+          />
         </div>
       )}
-      <div className="space-y-6">
+      <div className="space-y-4">
         {items.map((order) => (
-          <article key={order.id} className="border border-line bg-white p-5 sm:p-7">
+          <article key={order.id} className="card p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-5">
               <div>
                 <h2 className="font-mono text-sm">{order.id}</h2>
@@ -62,7 +58,7 @@ export function OrdersPage() {
                   · {order.items.reduce((sum, item) => sum + item.quantity, 0)} items
                 </p>
               </div>
-              <strong className="font-display text-lg text-pine">
+              <strong className="font-display text-lg text-deal">
                 {formatMoney(order.payableMinor)}
               </strong>
             </div>
@@ -72,26 +68,23 @@ export function OrdersPage() {
                   key={item.variantId}
                   src={item.imageUrl}
                   alt={item.name}
-                  className="h-20 w-20 shrink-0 bg-paper/40 object-contain"
+                  className="h-20 w-20 shrink-0 rounded-lg bg-accent-light object-contain"
                 />
               ))}
             </div>
-            <p className="text-sm font-semibold text-pine">
-              {trackingLabels[order.tracking.status]}
-            </p>
-            <p className="mt-2 text-xs text-muted">
-              Simulated delivery — assessment demonstration
-            </p>
-            <div className="mt-5 flex gap-6 text-sm">
-              <Link className="underline" to={`/account/orders/${order.id}`}>
-                View Order
-              </Link>
-              <Link
-                className="font-semibold text-pine underline"
-                to={`/track/${order.trackingId}`}
-              >
-                Track Order →
-              </Link>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <span className="inline-flex items-center gap-2 rounded-full bg-accent-light px-3 py-1 text-sm font-semibold text-pine">
+                <span className="h-2 w-2 rounded-full bg-pine" />
+                {trackingLabels[order.tracking.status]}
+              </span>
+              <div className="flex gap-3">
+                <Link className="button-secondary min-h-9 py-1.5" to={`/account/orders/${order.id}`}>
+                  View Order
+                </Link>
+                <Link className="button-primary min-h-9 py-1.5" to={`/track/${order.trackingId}`}>
+                  Track Order →
+                </Link>
+              </div>
             </div>
           </article>
         ))}
@@ -122,10 +115,7 @@ export function OrderPage({ success = false }: { success?: boolean }) {
   }
   if (!selectedOrder || selectedOrder.id !== orderId || orderStatus !== 'succeeded') {
     return (
-      <PageState
-        title="Your expedition details…"
-        message="Loading the saved purchase snapshot."
-      />
+      <LoadingState label="Loading your order…" />
     );
   }
 

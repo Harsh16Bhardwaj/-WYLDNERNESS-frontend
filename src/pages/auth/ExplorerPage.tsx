@@ -119,26 +119,19 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
     <section className={edit ? 'py-0' : 'onboarding-shell'}>
       {!edit && (
         <aside className="hidden md:block">
-          <p className="mb-5 text-sm text-muted">Your WYLDERNESS starts here.</p>
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight">
-            Make room for a little more outside.
+          <h2 className="font-display text-3xl font-medium leading-tight tracking-tight">
+            Tell us how you explore.
           </h2>
-          <p className="mb-7 mt-5 text-base leading-relaxed text-muted">
-            A few interests, a few possibilities. Settle into your own way of exploring. You
-            can change all of this later.
+          <p className="mb-7 mt-4 text-sm leading-relaxed text-muted">
+            We’ll use it to suggest the right gear. You can change it any time.
           </p>
-          <img
-            src="/editorial/mountains.jpg"
-            alt="Open mountain country"
-            className="h-64 w-full object-cover"
-          />
-          <p className="mt-5 text-xs text-muted">Wilderness, considered.</p>
+          <img src="/brand/explorer/carry.webp" alt="" className="aspect-[4/5] w-full rounded-lg object-cover" />
         </aside>
       )}
       <div className="min-w-0">
         <div className="mb-7 flex items-center justify-between gap-4 border-b border-line pb-5">
-          <p className="text-xs font-medium text-muted">
-            {edit ? 'YOUR EXPLORER PREFERENCES' : 'ABOVE THE TREELINE / EXPLORER PROFILE'}
+          <p className="text-xs font-semibold tracking-[0.15em] text-muted uppercase">
+            {edit ? 'Your preferences' : `Step ${step + 1} of 3`}
           </p>
           {edit ? (
             <Link to="/account/profile" className="text-sm underline">
@@ -172,7 +165,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
           </ol>
         )}
         <header className="mb-8">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight">
+          <h1 className="text-3xl font-medium leading-tight tracking-tight">
             {edit ? 'Your way, your wilderness.' : headings[step]}
           </h1>
           <p className="mt-4 text-muted">
@@ -180,18 +173,17 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
               ? 'A few considered choices. Change them whenever your next adventure changes.'
               : descriptions[step]}
           </p>
-          <p className="mt-3 text-xs text-muted">
-            Choose as many as you like. Every question is optional.
-          </p>
+          <p className="mt-2 text-xs text-muted">Pick as many as you like, or skip.</p>
         </header>
         {error && (
           <div role="alert" className="mb-6 border border-clay p-4 text-sm text-rust">
             {error.message}
           </div>
         )}
-        <div className="space-y-9">
+        <div className="space-y-6">
           {(edit || step === 0) && (
             <PreferenceGroup
+              number={1}
               title="What calls you outside?"
               options={options.activities}
               selected={draft.activities}
@@ -202,6 +194,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
           {(edit || step === 1) && (
             <>
               <PreferenceGroup
+                number={2}
                 title="Weather & terrain"
                 options={options.conditions}
                 selected={draft.conditions}
@@ -209,6 +202,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
                 disabled={pending}
               />
               <PreferenceGroup
+                number={3}
                 title="Preferred seasons"
                 options={options.seasons}
                 selected={draft.seasons}
@@ -221,6 +215,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
           {(edit || step === 2) && (
             <>
               <PreferenceGroup
+                number={4}
                 title="Preferred trip duration"
                 options={options.tripDuration}
                 selected={draft.tripDuration}
@@ -228,13 +223,16 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
                 compact
                 disabled={pending}
               />
-              <fieldset>
-                <legend className="mb-4 text-sm font-medium">Your experience</legend>
-                <div className="grid gap-3 sm:grid-cols-2">
+              <fieldset className="question-card">
+                <legend className="question-title">
+                  <span className="question-number">5</span>
+                  Your experience
+                </legend>
+                <div className="clear-both grid gap-3 sm:grid-cols-2">
                   {options.experienceLevel.map((option) => (
                     <label
                       key={option.value}
-                      className={`flex cursor-pointer items-center gap-3 border p-4 text-sm ${draft.experienceLevel === option.value ? 'border-ink bg-accent-light' : 'border-control bg-transparent'}`}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 text-sm ${draft.experienceLevel === option.value ? 'border-ink bg-accent-light' : 'border-control bg-transparent'}`}
                     >
                       <input
                         type="radio"
@@ -269,6 +267,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
                 </button>
               </fieldset>
               <PreferenceGroup
+                number={6}
                 title="Your collection interests"
                 options={options.collectionGroups}
                 selected={draft.collectionGroups}
@@ -288,7 +287,7 @@ export function ExplorerPage({ edit = false }: { edit?: boolean }) {
               Previous
             </button>
           ) : (
-            <span className="text-xs text-muted">Wilderness, considered.</span>
+            <span />
           )}
           <div className="flex items-center gap-5">
             {!edit && step < 2 && (

@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
-import { FiCheck, FiFlag, FiTrash2 } from 'react-icons/fi';
-import { FormField } from '../../components/FormField';
+import { FiCheck, FiFlag, FiPlus, FiTrash2 } from 'react-icons/fi';
+import { TrekPhoto } from '../../components/Illustrations';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { addItem } from '../../redux/slices/cart-slice';
 import { apiRequest, toApiError } from '../../lib/api-client';
@@ -22,16 +22,27 @@ const customItemSchema = z.object({
 });
 
 export function ChecklistPage() {
+  const [params] = useSearchParams();
   const [saved] = useState(loadChecklists);
-  const [lists, setLists] = useState(saved.lists);
+  // A trek linked from the home page (?trek=monsoon) opens straight away.
+  const [linkedTrek] = useState(() => {
+    const id = params.get('trek');
+    return trekTemplates.some((trek) => trek.id === id) ? id : null;
+  });
+  const [lists, setLists] = useState(() =>
+    linkedTrek && !saved.lists[linkedTrek]
+      ? { ...saved.lists, [linkedTrek]: createChecklist(linkedTrek) }
+      : saved.lists,
+  );
   const [storageWarning, setStorageWarning] = useState(saved.warning);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(linkedTrek);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [formError, setFormError] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector((state) => state.cart.items);
 
@@ -52,6 +63,12 @@ export function ChecklistPage() {
       );
     }
   }, [lists]);
+
+  useEffect(() => {
+    if (selectedId) {
+      listRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    }
+  }, [selectedId]);
 
   function openTrek(trekId: string) {
     setSelectedId(trekId);
@@ -155,9 +172,7 @@ export function ChecklistPage() {
       // Resolve live prices and default variants through the existing product API.
       // Collect everything before changing the bag so a failed fetch adds nothing.
       for (const slug of slugs) {
-        const product = await apiRequest<ProductDetail>(
-          `/products/${encodeURIComponent(slug)}`,
-        );
+        const product = await apiRequest<ProductDetail>(`/products/${encodeURIComponent(slug)}`);
         const variant = product.variants.find((item) => item.id === product.defaultVariantId);
 
         if (!variant || variant.availableStock < 1 || variant.maxOrderQuantity < 1) {
@@ -191,16 +206,20 @@ export function ChecklistPage() {
     }
   }
 
+  const progress = items.length ? Math.round((packedCount / items.length) * 100) : 0;
+
   return (
-    <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-      <p className="eyebrow text-pine">A LITTLE PREPARATION</p>
-      <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight">
-        Pack for your kind of outside.
-      </h1>
-      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-        Choose a starting list, make it yours and keep track of what is packed. Your lists stay
-        in this browser. Adapt these suggestions to your route, weather and guide's advice.
-      </p>
+    <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+      <header className="border-b border-line pb-6">
+        <p className="label-mono">Packing lists</p>
+        <h1 className="mt-2 font-display text-3xl font-medium sm:text-4xl">
+          Pack for your kind of outside.
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          Pick a trek below to open a ready-made list. Tick items off as you pack, then send the
+          gear you still need straight to your bag. Lists are saved in this browser.
+        </p>
+      </header>
 
       {storageWarning && (
         <p role="alert" className="mt-5 text-sm text-clay">
@@ -208,173 +227,238 @@ export function ChecklistPage() {
         </p>
       )}
 
-      <div className="my-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {trekTemplates.map((trek) => (
-          <button
-            key={trek.id}
-            onClick={() => openTrek(trek.id)}
-            disabled={isAdding}
-            aria-pressed={selectedId === trek.id}
-            className={`border p-5 text-left ${selectedId === trek.id ? 'border-pine bg-paper' : 'border-line hover:bg-paper/40'}`}
-          >
-            <span className="block font-display text-base font-semibold">{trek.name}</span>
-            <span className="mt-2 block text-xs leading-relaxed text-muted">
-              {trek.description}
-            </span>
-            {lists[trek.id] && (
-              <span className="mt-3 block text-xs text-pine">Saved list</span>
-            )}
-          </button>
-        ))}
+      <p className="label-mono mt-8">Step 1 · Choose your trek</p>
+      <div className="mb-10 mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {trekTemplates.map((trek) => {
+          const saved = lists[trek.id] ?? [];
+          const done = saved.filter((item) => item.packed).length;
+          const active = selectedId === trek.id;
+
+          return (
+            <button
+              key={trek.id}
+              onClick={() => openTrek(trek.id)}
+              disabled={isAdding}
+              aria-pressed={active}
+              className={`group overflow-hidden rounded-lg border bg-white p-2 text-left transition ${active ? 'border-pine ring-1 ring-pine' : 'border-line hover:border-pine/50'}`}
+            >
+              <span className="block overflow-hidden rounded-md bg-paper">
+                <TrekPhoto
+                  id={trek.id}
+                  className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-105"
+                />
+              </span>
+              <span className="mt-2 block text-sm font-medium">{trek.name}</span>
+              <span className="mt-2 block h-1 overflow-hidden rounded-full bg-line">
+                <span
+                  className="block h-full bg-pine transition-all"
+                  style={{ width: `${saved.length ? (done / saved.length) * 100 : 0}%` }}
+                />
+              </span>
+              <span className="mt-1 block text-[11px] text-muted">
+                {saved.length ? `${done}/${saved.length} packed` : trek.description}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {!selectedTrek ? (
-        <p className="border border-dashed border-line p-8 text-sm text-muted">
-          Choose a trek above to open your checklist.
+        <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-muted">
+          Choose a trek above to open its list.
         </p>
       ) : (
-        <>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-2xl font-semibold">{selectedTrek.name}</h2>
-            <p className="text-sm text-muted" aria-live="polite">
-              {packedCount} of {items.length} packed
+        <div ref={listRef} className="scroll-mt-24">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-6">
+            <div>
+              <p className="label-mono">Step 2 · Pack it</p>
+              <h2 className="mt-1 font-display text-2xl font-medium">{selectedTrek.name}</h2>
+            </div>
+            <p className="text-xs text-muted">
+              Tap an item when it’s packed · <FiFlag className="inline" aria-hidden="true" /> must
+              bring · <FiCheck className="inline" aria-hidden="true" /> already own (won’t be added
+              to your bag)
             </p>
           </div>
-
-          <fieldset disabled={isAdding} className="min-w-0">
-            <legend className="sr-only">Packing items</legend>
-            {!items.length && (
-              <p className="my-6 text-sm text-muted">Your list is empty. Add an item below.</p>
-            )}
-            <ul className="space-y-3">
-              {sortedItems.map((item) => (
-                <li
-                  key={item.id}
-                  className={`border p-5 ${item.priority ? 'border-lichen bg-lichen/10' : 'border-line'}`}
-                >
-                  <div className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={item.packed}
-                      onChange={() => toggleItem(item.id, 'packed')}
-                      aria-label={`Packed: ${item.name}`}
-                      className="mt-1 h-5 w-5 accent-pine"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className={`break-words font-semibold ${item.packed ? 'text-muted line-through' : ''}`}
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <fieldset disabled={isAdding} className="min-w-0">
+              <legend className="sr-only">Packing items</legend>
+              {!items.length && (
+                <p className="mb-4 text-sm text-muted">Your list is empty. Add an item below.</p>
+              )}
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {sortedItems.map((item) => (
+                  <li
+                    key={item.id}
+                    className={`group flex items-start gap-3 rounded-lg border p-3 transition-colors ${item.packed ? 'border-pine/40 bg-accent-light' : item.priority ? 'border-pine/50 bg-accent-light' : 'border-line bg-white hover:border-pine/50'}`}
+                  >
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={item.packed}
+                        onChange={() => toggleItem(item.id, 'packed')}
+                        aria-label={`Packed: ${item.name}`}
+                        className="peer sr-only"
+                      />
+                      <span
+                        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-pine ${item.packed ? 'scale-110 border-pine bg-pine text-white' : 'border-control'}`}
                       >
-                        {item.name}
-                      </p>
-                      <p className="mt-1 break-words text-sm text-muted">{item.description}</p>
-                      {item.productSlug && (
-                        <Link
-                          className="mt-2 inline-block text-xs underline"
-                          to={`/product/${item.productSlug}`}
+                        {item.packed && <FiCheck size={14} aria-hidden="true" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span
+                          className={`block break-words text-sm font-medium ${item.packed ? 'text-muted line-through' : ''}`}
                         >
-                          View gear
-                        </Link>
-                      )}
+                          {item.name}
+                        </span>
+                        {item.id.startsWith('custom:') && item.description && (
+                          <span className="mt-0.5 block break-words text-xs text-muted">
+                            {item.description}
+                          </span>
+                        )}
+                        {item.productSlug && (
+                          <Link
+                            className="mt-1 inline-block text-xs text-pine underline"
+                            to={`/product/${item.productSlug}`}
+                          >
+                            View gear
+                          </Link>
+                        )}
+                      </span>
+                    </label>
+                    <div className="flex shrink-0 items-center gap-1 text-muted">
+                      {[
+                        {
+                          field: 'priority' as const,
+                          label: item.priority ? 'Prioritized' : 'Prioritize',
+                          text: 'Must bring',
+                          Icon: FiFlag,
+                          on: item.priority,
+                        },
+                        {
+                          field: 'owned' as const,
+                          label: item.owned ? 'Already owned' : 'I already own it',
+                          text: 'Own it',
+                          Icon: FiCheck,
+                          on: item.owned,
+                        },
+                      ].map(({ field, label, text, Icon, on }) => (
+                        <button
+                          key={field}
+                          type="button"
+                          title={label}
+                          aria-label={label}
+                          aria-pressed={on}
+                          onClick={() => toggleItem(item.id, field)}
+                          className={`flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition active:scale-95 ${on ? 'border-pine bg-pine text-white' : 'border-line bg-white hover:border-ink hover:text-ink'}`}
+                        >
+                          <Icon size={12} aria-hidden="true" />
+                          {text}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        title="Remove"
+                        onClick={() => removeItem(item.id)}
+                        aria-label={`Remove ${item.name}`}
+                        className="grid h-8 w-8 place-items-center rounded-md transition hover:bg-white hover:text-rust active:scale-90"
+                      >
+                        <FiTrash2 size={15} aria-hidden="true" />
+                      </button>
                     </div>
-                  </div>
-                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => toggleItem(item.id, 'priority')}
-                      aria-pressed={item.priority}
-                      className="flex min-h-10 items-center gap-2"
-                    >
-                      <FiFlag />
-                      {item.priority ? 'Prioritized' : 'Prioritize'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleItem(item.id, 'owned')}
-                      aria-pressed={item.owned}
-                      className="flex min-h-10 items-center gap-2"
-                    >
-                      <FiCheck />
-                      {item.owned ? 'Already owned' : 'I already own it'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.id)}
-                      aria-label={`Remove ${item.name}`}
-                      className="flex min-h-10 items-center gap-2 text-clay"
-                    >
-                      <FiTrash2 />
-                      Remove
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <form
-              onSubmit={addCustomItem}
-              className="my-8 space-y-4 border-t border-line pt-6"
-              noValidate
-            >
-              <h3 className="font-semibold">Add your own item</h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormField
-                  name="packing-name"
-                  label="Item name"
+                  </li>
+                ))}
+              </ul>
+              <form
+                onSubmit={addCustomItem}
+                className="mt-3 flex flex-wrap gap-2 rounded-lg border border-dashed border-control p-2"
+                noValidate
+              >
+                <label className="sr-only" htmlFor="packing-name">
+                  Item name
+                </label>
+                <input
+                  id="packing-name"
                   value={name}
                   maxLength={100}
                   onChange={(event) => setName(event.target.value)}
+                  placeholder="Add an item…"
+                  className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm outline-none"
                 />
-                <FormField
-                  name="packing-description"
-                  label="Short description (optional)"
+                <label className="sr-only" htmlFor="packing-description">
+                  Short description (optional)
+                </label>
+                <input
+                  id="packing-description"
                   value={description}
                   maxLength={240}
                   onChange={(event) => setDescription(event.target.value)}
+                  placeholder="Note (optional)"
+                  className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm text-muted outline-none"
                 />
-              </div>
+                <button
+                  aria-label="Add item to checklist"
+                  className="grid h-9 w-9 place-items-center rounded-md bg-pine text-white transition hover:bg-accent-hover active:scale-90"
+                >
+                  <FiPlus aria-hidden="true" />
+                </button>
+              </form>
               {formError && (
-                <p role="alert" className="text-sm text-clay">
+                <p role="alert" className="mt-2 text-sm text-clay">
                   {formError}
                 </p>
               )}
-              <button className="text-link">Add item to checklist</button>
-              <p className="text-xs text-muted">
-                Personal items stay on this checklist and never go into your shopping bag.
-              </p>
-            </form>
-          </fieldset>
+            </fieldset>
 
-          <div className="border border-line bg-paper/40 p-6">
-            <h3 className="font-semibold">Ready to gather your gear?</h3>
-            <p className="my-3 text-sm leading-relaxed text-muted">
-              Add one default option for each needed store item. Packed and owned items are
-              excluded. You can visit product pages afterward to choose different sizes or
-              colours and adjust your bag.
-            </p>
-            <div className="flex flex-wrap items-center gap-5">
-              <button
-                className="button-primary"
-                disabled={isAdding || !neededGear.length}
-                onClick={() => void addNeededGear()}
-              >
-                {isAdding ? 'Adding gear...' : 'Add needed gear to bag'}
-              </button>
-              <Link to="/cart" className="text-link">
-                Review bag
-              </Link>
-            </div>
-            {message && (
-              <p role="status" className="mt-4 text-sm text-pine">
-                {message}
+            <aside className="card p-5 lg:sticky lg:top-24">
+              <p className="label-mono">{selectedTrek.name}</p>
+              <p className="mt-3 font-display text-4xl font-medium" aria-live="polite">
+                {packedCount}
+                <span className="text-lg text-muted"> / {items.length} packed</span>
               </p>
-            )}
-            {error && (
-              <p role="alert" className="mt-4 text-sm text-clay">
-                {error}
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-line">
+                <div
+                  className="h-full rounded-full bg-pine transition-all duration-500"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="mt-2 text-xs text-muted">
+                {progress === 100 && items.length
+                  ? 'All packed. Enjoy the trail.'
+                  : 'Tap an item when it is in the pack.'}
               </p>
-            )}
+              <div className="mt-6 border-t border-line pt-5">
+                <p className="text-sm">
+                  <strong>{neededGear.length}</strong> store items still needed
+                </p>
+                <button
+                  className="button-primary mt-3 w-full"
+                  disabled={isAdding || !neededGear.length}
+                  onClick={() => void addNeededGear()}
+                >
+                  {isAdding ? 'Adding gear...' : 'Add gear to bag'}
+                </button>
+                <Link to="/cart" className="mt-3 block text-center text-xs text-muted underline">
+                  Review bag
+                </Link>
+                {message && (
+                  <p role="status" className="mt-3 text-sm text-pine">
+                    {message}
+                  </p>
+                )}
+                {error && (
+                  <p role="alert" className="mt-3 text-sm text-clay">
+                    {error}
+                  </p>
+                )}
+                <p className="mt-4 text-[11px] leading-relaxed text-muted">
+                  Adds one default option per item. Packed and owned items are skipped; your own
+                  items stay on the list only.
+                </p>
+              </div>
+            </aside>
           </div>
-        </>
+        </div>
       )}
     </section>
   );

@@ -22,6 +22,7 @@ Optional settings are documented in `.env.example`: `VITE_API_BASE_URL`, `VITE_S
 - Pending onboarding after login, first/last-name editing with Save/Cancel, and profile links to addresses/orders.
 - Five editable trek checklists at `/checklist`, persisted in this browser without a checklist Redux slice. Packed/owned/priority/custom items are supported; needed store gear uses default variants and live API prices when added to the bag.
 - Catalogue navigation, category browsing, product galleries and colour/size selection.
+- Product-card quick add beside colour swatches, with an inline size picker, current API prices/stock and quantity-limit handling.
 - URL-driven search and filters, browser-side sorting, debouncing and stale-request protection.
 - Explicit loading, error and empty states; responsive navigation and filter drawer.
 
@@ -32,9 +33,9 @@ Optional settings are documented in `.env.example`: `VITE_API_BASE_URL`, `VITE_S
 
 Reviews and logistics are explicitly fictional. No real payment or shipment occurs. Guest checkout redirects use a validated internal destination and preserve the bag through login, registration and optional onboarding.
 
-Latest verification: `npm run check` passed TypeScript checks, **56 tests across nine suites**, and the production build after the frontend readability cleanup. Tests cover profile edits, checklist persistence/default gear loading, onboarding completion/login redirects, auth isolation, search/filter/navigation interactions and the mocked purchase/tracking journey. A regression that redirected onboarding away before its completion screen was fixed. Generated CSS and visual assets were preserved. These component/DOM tests do not replace real-browser visual or deployed end-to-end verification.
+Latest verification: `npm run check` passed TypeScript checks, **62 tests across nine suites**, and the production build after the storefront and quick-add updates. Tests cover profile edits, checklist persistence/default gear loading, onboarding completion/login redirects, auth isolation, search/filter/navigation interactions, card quick add/size selection/stock limits and the mocked purchase/tracking journey. A regression that redirected onboarding away before its completion screen was fixed. The storefront uses green accents, supplied photography, shopping FAQs and working service links. These component/DOM tests do not replace real-browser visual or deployed end-to-end verification. The production build retains a main-chunk warning above 500 kB.
 
-Earlier S03 Chrome checks covered desktop Add to Bag, drawer and cart review. The backend now persists through Prisma/Neon and passed its own 80-test regression run. Remaining release work includes production routing/cookies, deployed purchase verification and the full browser/mobile review.
+Earlier S03 Chrome checks covered desktop Add to Bag, drawer and cart review. The backend now persists through Prisma/Neon and passed its own 80-test regression run. Production routing and deployed purchase/account smoke checks subsequently passed as described below; the full browser/mobile acceptance walkthrough remains separate. The latest local storefront refinements have not yet been redeployed.
 
 ## Source layout
 
@@ -81,3 +82,13 @@ The photographic composition follows the [selected visual reference](https://off
 ## Page folders
 
 Existing page implementations are grouped under pages/auth (login, recovery, onboarding), pages/account (profile, addresses, orders, tracking), pages/shop (catalogue and product), pages/checkout (bag and checkout) and pages/treks (packing checklist). Home and Help remain at the pages root. Router and test imports point directly to these locations. Page logic stays together as it was before the reverted component/hook extraction. OrdersPage still exports both order history and order detail; ProductPage retains its product experience and reviews.
+
+## Production deployment
+
+Live storefront: https://wylderness-frontend.vercel.app
+
+Vercel project: wylderness-frontend, connected locally through the ignored .vercel folder. Deploy from this repository with vercel deploy --prod. The checked-in configuration selects Vite, runs npm run build and serves dist. API rewrites are evaluated before the SPA fallback, so direct page URLs work and /api calls reach https://wylderness-backend.vercel.app while the browser stays on the storefront origin. Keep VITE_API_BASE_URL unset or /api/v1 for this setup. Session cookies remain Secure, HTTP-only and SameSite=Lax, with no shared domain setting.
+
+No database, SMTP or authentication secrets belong in this project. The .vercelignore file excludes local environments, runtime data and build output from deployment uploads. Production is configured; preview deployments do not have a separate backend/database configuration. These deployments were created through the CLI; automatic Git deployments have not been connected.
+
+Deployment checks passed: direct page reloads, proxied catalogue/product APIs, a browser journey from catalogue to product/bag/cart and the checkout sign-in redirect, plus the deployed backend API purchase/account smoke test. Temporary test records were removed and purchased stock restored. Real email delivery was not exercised.

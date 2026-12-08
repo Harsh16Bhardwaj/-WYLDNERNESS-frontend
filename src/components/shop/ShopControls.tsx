@@ -7,6 +7,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { explorerOptions } from '../../features/preferences/options';
 import { toggleQueryValues } from '../../features/products/shop-query';
 import type { CategoriesResponse } from '../../features/products/types';
+import { CategorySketch } from '../Illustrations';
 
 export function ShopSearch({
   query,
@@ -18,6 +19,11 @@ export function ShopSearch({
   const [draft, setDraft] = useState(query);
   const debounced = useDebouncedValue(draft);
   const submitted = useRef(false);
+
+  // Follow URL changes such as Back/Forward or leaving the shop.
+  useEffect(() => {
+    setDraft(query);
+  }, [query]);
 
   // Enter and Clear commit immediately, so a pending debounce must not overwrite them.
   useEffect(() => {
@@ -35,11 +41,11 @@ export function ShopSearch({
     <form
       onSubmit={submit}
       role="search"
-      className="flex min-h-12 w-full items-center border border-control bg-white sm:w-auto sm:flex-1"
+      className="flex min-h-11 w-full items-center rounded-lg border border-control bg-white transition focus-within:border-ink focus-within:ring-4 focus-within:ring-pine/20"
     >
       <FiSearch className="ml-4 shrink-0 text-muted" aria-hidden="true" />
       <label className="sr-only" htmlFor="gear-search">
-        Search this catalogue
+        Search gear
       </label>
       <input
         id="gear-search"
@@ -49,8 +55,8 @@ export function ShopSearch({
           setDraft(event.target.value);
         }}
         maxLength={120}
-        placeholder="Search gear, materials, activities or SKU"
-        className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm outline-none focus-visible:outline-offset-0"
+        placeholder="Search jackets, tents, packs…"
+        className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none focus-visible:outline-none"
       />
       {draft && (
         <button
@@ -61,7 +67,7 @@ export function ShopSearch({
             setDraft('');
             commit('');
           }}
-          className="flex h-11 w-11 items-center justify-center"
+          className="mr-1 flex h-9 w-9 items-center justify-center rounded-full hover:bg-accent-light"
         >
           <FiX />
         </button>
@@ -70,80 +76,129 @@ export function ShopSearch({
   );
 }
 
+export const collectionImages: Record<string, string> = {
+  '': '/editorial/mountains.jpg',
+  wear: '/brand/explorer/wear.webp',
+  carry: '/brand/explorer/carry.webp',
+  dwell: '/brand/explorer/dwell.webp',
+};
+
+export interface CollectionLink {
+  id: string;
+  to: string;
+  name: string;
+  note: string;
+  active?: boolean;
+}
+
+// The four fixed ways into the catalogue, set into the page rather than floating as chips.
+export function CollectionRow({ items }: { items: CollectionLink[] }) {
+  return (
+    <nav
+      aria-label="Shop by collection"
+      className="grid grid-cols-2 border-y border-line sm:grid-cols-4"
+    >
+      {items.map((item, index) => (
+        <Link
+          key={item.id}
+          to={item.to}
+          aria-current={item.active ? 'page' : undefined}
+          className={`group flex items-center gap-3 px-3 py-4 transition-colors hover:bg-white sm:px-5 ${index ? 'sm:border-l sm:border-line' : ''} ${index % 2 ? 'border-l border-line' : ''} ${index > 1 ? 'border-t border-line sm:border-t-0' : ''} ${item.active ? 'bg-white' : ''}`}
+        >
+          <img
+            src={collectionImages[item.id] ?? collectionImages['']}
+            alt=""
+            className="h-12 w-12 shrink-0 rounded-md object-cover sm:h-14 sm:w-14"
+          />
+          <span className="min-w-0">
+            <strong
+              className={`block font-display text-[15px] font-medium ${item.active ? 'text-pine underline underline-offset-4' : 'group-hover:text-pine'}`}
+            >
+              {item.name} ↗
+            </strong>
+            <small className="block truncate text-xs text-muted">{item.note}</small>
+          </span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+// Every category as a sketched tile: one tap from the top of the shop.
+const featuredCategories = [
+  'outerwear',
+  'bottoms',
+  'footwear',
+  'packs',
+  'shelter',
+  'sleep',
+  'camp-kitchen',
+];
+
 export function CategoryNavigation({
   metadata,
-  group,
   category,
   target,
 }: {
   metadata: CategoriesResponse;
-  group?: string;
   category?: string;
   target: (path: string) => string;
 }) {
-  const total = metadata.collectionGroups.reduce((sum, item) => sum + item.productCount, 0);
-  const groups = [
-    {
-      id: '',
-      name: 'All Gear',
-      productCount: total,
-    },
-    ...metadata.collectionGroups,
+  // One row of eight: all gear plus the main categories. A category opened from the menu
+  // takes the last place so the current page is always visible.
+  const featured = featuredCategories.includes(category ?? '')
+    ? featuredCategories
+    : [
+        ...featuredCategories.slice(0, -1),
+        ...(category ? [category] : featuredCategories.slice(-1)),
+      ];
+  const tiles = [
+    { id: 'all', slug: 'all', name: 'All gear', to: target('/shop'), active: !category },
+    ...featured.flatMap((slug) => {
+      const item = metadata.categories.find((entry) => entry.slug === slug);
+
+      return item
+        ? [
+            {
+              id: item.id,
+              slug,
+              name: item.name,
+              to: target(`/shop/${item.collectionGroup}/${slug}`),
+              active: slug === category,
+            },
+          ]
+        : [];
+    }),
   ];
 
   return (
-    <section aria-label="Explore collections" className="border-b border-line pb-7">
-      <div className="flex gap-5 overflow-x-auto pb-2 sm:gap-10">
-        {groups.map((item) => (
-          <Link
-            key={item.id}
-            to={target(item.id ? `/shop/${item.id}` : '/shop')}
-            aria-current={(group ?? '') === item.id ? 'page' : undefined}
-            className="group w-24 shrink-0 text-center sm:w-28"
+    <nav
+      aria-label="Categories"
+      className="mx-auto mb-6 flex max-w-4xl justify-between gap-1 overflow-x-auto px-2 pb-2 [scrollbar-width:none] lg:px-8"
+    >
+      {tiles.map((tile) => (
+        <Link
+          key={tile.id}
+          to={tile.to}
+          aria-current={tile.active ? 'page' : undefined}
+          className="group flex w-20 shrink-0 flex-col items-center text-center"
+        >
+          <span
+            className={`grid h-16 w-16 place-items-center rounded-full bg-white transition ${tile.active ? 'ring-2 ring-pine' : 'ring-1 ring-line group-hover:ring-pine/50'}`}
           >
-            <div
-              className={`mb-3 flex aspect-square items-center justify-center overflow-hidden rounded-full border-2 p-1 ${(group ?? '') === item.id ? 'border-pine bg-paper' : 'border-transparent bg-accent-light group-hover:border-control'}`}
-            >
-              {item.id ? (
-                <img
-                  src={`/brand/explorer/${item.id}.webp`}
-                  alt=""
-                  className="h-full w-full rounded-full object-cover"
-                />
-              ) : (
-                <img src="/brand/icon-flat.svg" alt="" className="w-14 brightness-0" />
-              )}
-            </div>
-            <span className="block font-display text-sm font-bold sm:text-base">
-              {item.name}
-            </span>
-            <span className="text-xs text-muted">{item.productCount} pieces</span>
-          </Link>
-        ))}
-      </div>
-      {group && (
-        <nav aria-label="Categories" className="mt-6 flex flex-wrap gap-2">
-          <Link
-            to={target(`/shop/${group}`)}
-            className={`category-chip ${!category ? 'bg-pine text-white' : 'bg-white'}`}
+            <CategorySketch
+              slug={tile.slug}
+              className="h-15 w-15 transition-transform duration-300 group-hover:scale-110"
+            />
+          </span>
+          <span
+            className={`mt-2 text-xs leading-tight ${tile.active ? 'font-semibold text-pine' : 'text-ink/80'}`}
           >
-            All {group}
-          </Link>
-          {metadata.categories
-            .filter((item) => item.collectionGroup === group)
-            .map((item) => (
-              <Link
-                key={item.id}
-                to={target(`/shop/${group}/${item.slug}`)}
-                aria-current={category === item.slug ? 'page' : undefined}
-                className={`category-chip ${category === item.slug ? 'bg-pine text-white' : 'bg-white'}`}
-              >
-                {item.name} <span className="ml-1 opacity-75">{item.productCount}</span>
-              </Link>
-            ))}
-        </nav>
-      )}
-    </section>
+            {tile.name}
+          </span>
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -187,7 +242,7 @@ export function FilterSidebar({ metadata, category, params, update }: FiltersPro
   }
 
   return (
-    <div className="space-y-6 text-sm">
+    <div className="space-y-5 text-sm">
       <details open className="filter-section">
         <summary>
           Price range <span className="font-sans text-xs font-normal text-muted">INR</span>
@@ -212,10 +267,8 @@ export function FilterSidebar({ metadata, category, params, update }: FiltersPro
                 min="0"
                 step="0.01"
                 defaultValue={params.get('minPrice') ?? ''}
-                placeholder={String(
-                  Math.floor(metadata.filterOptions.priceRangeMinor.min / 100),
-                )}
-                className="mt-1 w-full border border-control bg-white p-2 text-sm text-ink"
+                placeholder={String(Math.floor(metadata.filterOptions.priceRangeMinor.min / 100))}
+                className="mt-1 w-full rounded-lg border border-control bg-white p-2 text-sm text-ink"
               />
             </label>
             <label className="min-w-0 flex-1 text-xs text-muted">
@@ -227,14 +280,12 @@ export function FilterSidebar({ metadata, category, params, update }: FiltersPro
                 min="0"
                 step="0.01"
                 defaultValue={params.get('maxPrice') ?? ''}
-                placeholder={String(
-                  Math.ceil(metadata.filterOptions.priceRangeMinor.max / 100),
-                )}
-                className="mt-1 w-full border border-control bg-white p-2 text-sm text-ink"
+                placeholder={String(Math.ceil(metadata.filterOptions.priceRangeMinor.max / 100))}
+                className="mt-1 w-full rounded-lg border border-control bg-white p-2 text-sm text-ink"
               />
             </label>
           </div>
-          <button className="mt-3 border-b border-ink pb-1 text-xs font-semibold">
+          <button className="button-secondary mt-3 min-h-9 w-full py-1.5 text-xs">
             Apply price range
           </button>
         </form>
@@ -268,7 +319,7 @@ export function FilterSidebar({ metadata, category, params, update }: FiltersPro
                 key={size}
                 aria-pressed={params.getAll('size').includes(size)}
                 onClick={() => update(toggleQueryValues(params, 'size', [size]))}
-                className={`min-h-10 min-w-10 border px-3 py-2 ${params.getAll('size').includes(size) ? 'border-pine bg-pine text-white' : 'border-control bg-white'}`}
+                className="pill justify-center"
               >
                 {size}
               </button>
@@ -284,9 +335,7 @@ export function FilterSidebar({ metadata, category, params, update }: FiltersPro
               <input
                 type="checkbox"
                 className="mt-1"
-                checked={option.values.some((value) =>
-                  params.getAll('activity').includes(value),
-                )}
+                checked={option.values.some((value) => params.getAll('activity').includes(value))}
                 onChange={() => update(toggleQueryValues(params, 'activity', option.values))}
               />
               {option.label}
@@ -347,10 +396,10 @@ export function MobileFilterDrawer(
           props.close();
         }
       }}
-      className="filter-dialog bg-canvas text-ink"
+      className="filter-dialog rounded-l-2xl bg-canvas text-ink"
     >
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="font-display text-2xl font-bold">Refine your gear</h2>
+        <h2 className="font-display text-2xl font-medium">Filters</h2>
         <button
           onClick={props.close}
           aria-label="Close filters"
@@ -417,20 +466,14 @@ export function ActiveFilterChips({
     }
 
     if (key === 'color') {
-      return (
-        metadata.filterOptions.colors.find((color) => color.value === value)?.label ?? value
-      );
+      return metadata.filterOptions.colors.find((color) => color.value === value)?.label ?? value;
     }
 
     return value.replaceAll('-', ' ');
   }
 
   return (
-    <div
-      ref={parent}
-      className="flex flex-wrap items-center gap-2"
-      aria-label="Applied filters"
-    >
+    <div ref={parent} className="flex flex-wrap items-center gap-2" aria-label="Applied filters">
       {entries.map(({ key, value, values }) => (
         <button
           key={`${key}:${value}`}
@@ -439,7 +482,7 @@ export function ActiveFilterChips({
             values.forEach((item) => next.delete(key, item));
             update(next);
           }}
-          className="flex max-w-full items-center gap-2 border border-control bg-white px-3 py-2 text-xs"
+          className="pill max-w-full border-pine/40 bg-accent-light text-xs"
         >
           <span className="truncate">{label(key, value)}</span>
           <FiX aria-hidden="true" />

@@ -134,7 +134,7 @@ export function RecoveryPage({ reset = false }: { reset?: boolean }) {
 
   return (
     <>
-      <h1 className="font-sans text-3xl font-semibold tracking-tight">
+      <h1 className="font-sans text-3xl font-medium tracking-tight">
         {reset ? 'A fresh start.' : 'Lost your way?'}
       </h1>
       <p className="mb-7 mt-4 text-sm text-muted">

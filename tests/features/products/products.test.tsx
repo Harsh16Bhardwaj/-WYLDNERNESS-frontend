@@ -403,19 +403,113 @@ describe('debounced search', () => {
 });
 
 it('changes card imagery, price and destination without navigating on a swatch', async () => {
+  const store = configureStore({ reducer: { cart: cartReducer } });
   render(
-    <MemoryRouter>
-      <ProductCard product={product} />
-    </MemoryRouter>,
+    <Provider store={store}>
+      <MemoryRouter>
+        <ProductCard product={product} />
+      </MemoryRouter>
+    </Provider>,
   );
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Test Shell: Clay' }));
   expect(screen.getByAltText('Test Shell in Clay').getAttribute('src')).toBe('/clay.jpg');
-  expect(screen.getByRole('link', { name: 'Explore Gear' }).getAttribute('href')).toBe(
+  expect(screen.getByRole('link', { name: 'Test Shell' }).getAttribute('href')).toBe(
     '/product/test-shell?variant=v-2',
   );
   expect(screen.getByText('Sold out')).toBeTruthy();
   expect(screen.getByText('₹1,080')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Add Test Shell to bag' })).toHaveProperty('disabled', true);
+});
+
+describe('product card quick add', () => {
+  function renderCard(summary: ProductSummary = product) {
+    const store = configureStore({ reducer: { cart: cartReducer } });
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <ProductCard product={summary} />
+        </MemoryRouter>
+      </Provider>,
+    );
+    return store;
+  }
+
+  it('adds the live single available variant and stops at its quantity limit', async () => {
+    const detail = { ...product, variants: product.variants.map((variant) => ({ ...variant, maxOrderQuantity: 1 })) };
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => response(detail));
+    const store = renderCard();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    await screen.findByText(/Added pine/);
+    expect(fetch.mock.calls[0]?.[0]).toBe('/api/v1/products/test-shell');
+    expect(store.getState().cart.items[0]).toMatchObject({ variantId: 'v-1', quantity: 1, priceMinor: 90000 });
+    await user.click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    await screen.findByRole('alert');
+    expect(store.getState().cart.items[0]?.quantity).toBe(1);
+  });
+
+  it('lets the shopper choose size on the card and adds that SKU at its live price', async () => {
+    const extra = { ...product.variants[0]!, id: 'v-large', options: { color: 'pine', size: 'L' }, priceMinor: 95000 };
+    const detail = { ...product, variants: [...product.variants, extra] };
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => response(detail));
+    const store = renderCard({ ...product, matchingVariantIds: [...product.matchingVariantIds, extra.id] });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    const size = await screen.findByRole('combobox', { name: 'Size for Test Shell' });
+    expect(store.getState().cart.items).toHaveLength(0);
+    await user.selectOptions(size, 'v-large');
+    await user.click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    await screen.findByText('Added pine / L to your bag.');
+    expect(store.getState().cart.items[0]).toMatchObject({ variantId: 'v-large', priceMinor: 95000 });
+  });
+
+  it('does not add a stale size after it sells out and offers the remaining sizes', async () => {
+    const extra = { ...product.variants[0]!, id: 'v-large', options: { color: 'pine', size: 'L' } };
+    const detail = { ...product, variants: [...product.variants, extra] };
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response(detail));
+    const store = renderCard({ ...product, matchingVariantIds: [...product.matchingVariantIds, extra.id] });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    await user.selectOptions(await screen.findByRole('combobox'), extra.id);
+    fetch.mockResolvedValue(response(product));
+    await user.click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'That size is no longer available. Choose another size.');
+    expect(store.getState().cart.items).toHaveLength(0);
+  });
+
+  it('shows a retryable error without changing the bag when the API fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('offline'));
+    const store = renderCard();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'We could not reach the server. Please try again.');
+    expect(store.getState().cart.items).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Add Test Shell to bag' })).toHaveProperty('disabled', false);
+  });
+
+  it('keeps quick add within the matching variants of a filtered card', async () => {
+    const extra = { ...product.variants[0]!, id: 'v-large', options: { color: 'pine', size: 'L' } };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(response({ ...product, variants: [...product.variants, extra] }));
+    const store = renderCard({ ...product, matchingVariantIds: [extra.id] });
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Add Test Shell to bag' }));
+    await screen.findByText('Added pine / L to your bag.');
+    expect(store.getState().cart.items[0]?.variantId).toBe(extra.id);
+  });
+
+  it('disables quick add while fetching to prevent repeated pending additions', async () => {
+    let finish!: (result: Response) => void;
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>((resolve) => { finish = resolve; }));
+    const store = renderCard();
+    const user = userEvent.setup();
+    const button = screen.getByRole('button', { name: 'Add Test Shell to bag' });
+    await user.click(button);
+    expect(button).toHaveProperty('disabled', true);
+    await user.click(button);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await act(async () => finish(response(product)));
+    expect(store.getState().cart.items[0]?.quantity).toBe(1);
+  });
 });
 
 it('updates the selected SKU, gallery, stock and price when colour changes', async () => {
@@ -450,6 +544,7 @@ it('restores URL state through history and changes sort without another catalogu
     reducer: {
       products: productsReducer,
       navigation: navigationReducer,
+      cart: cartReducer,
     },
   });
   function HistoryTools() {
@@ -485,7 +580,7 @@ it('restores URL state through history and changes sort without another catalogu
     expect(screen.getByLabelText('Current URL').textContent).toContain('sort=price-asc'),
   );
   expect(fetch.mock.calls.length).toBe(calls);
-  fireEvent.click(screen.getByRole('button', { name: 'New Arrivals' }));
+  fireEvent.click(screen.getByRole('button', { name: 'New arrivals' }));
   await waitFor(() => expect(fetch.mock.calls.length).toBeGreaterThan(calls));
   expect(screen.getByLabelText('Current URL').textContent).toContain('quick=new');
   fireEvent.click(screen.getByRole('button', { name: 'Go back' }));

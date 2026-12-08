@@ -40,6 +40,7 @@ export function PreferenceGroup({
   onToggle,
   compact = false,
   disabled = false,
+  number,
 }: {
   title: string;
   options: Option[];
@@ -47,6 +48,7 @@ export function PreferenceGroup({
   onToggle: (values: string[]) => void;
   compact?: boolean;
   disabled?: boolean;
+  number?: number;
 }) {
   let groupLayout = 'grid grid-cols-2 gap-3';
   if (compact) {
@@ -56,9 +58,12 @@ export function PreferenceGroup({
   }
 
   return (
-    <fieldset>
-      <legend className="mb-4 text-sm font-medium">{title}</legend>
-      <div className={groupLayout}>
+    <fieldset className="question-card">
+      <legend className="question-title">
+        {number && <span className="question-number">{number}</span>}
+        {title}
+      </legend>
+      <div className={`clear-both ${groupLayout}`}>
         {options.map((option) => {
           const active = option.values.some((value) => selected.includes(value));
           const Icon = icons[option.icon ?? ''] ?? FiCompass;
@@ -81,13 +86,13 @@ export function PreferenceGroup({
               aria-pressed={active}
               disabled={disabled}
               onClick={() => onToggle(option.values)}
-              className={`preference-option relative border text-left ${optionLayout} ${selectionStyle}`}
+              className={`preference-option relative rounded-lg border text-left ${optionLayout} ${selectionStyle}`}
             >
               {option.image && (
                 <img
                   src={option.image}
                   alt=""
-                  className="mb-4 aspect-square w-full object-cover"
+                  className="mb-3 aspect-square w-full rounded-lg object-cover"
                 />
               )}
               {!compact && !option.image && (

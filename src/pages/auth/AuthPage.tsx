@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { FiLock } from 'react-icons/fi';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import {
   clearAuthError,
@@ -114,20 +113,36 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     }
   };
 
-  const otherPath = `${registerMode ? '/login' : '/register'}?redirect=${encodeURIComponent(returnTo)}`;
   const idleLabel = registerMode ? 'Create account' : 'Sign in';
   const pendingLabel = registerMode ? 'Creating your account…' : 'Signing in…';
 
   return (
     <>
-      <h1 className="font-sans text-3xl font-semibold leading-tight tracking-tight">
-        {registerMode ? 'Every adventure begins somewhere.' : 'Welcome back, explorer.'}
+      <nav aria-label="Account access" className="relative mb-8 grid grid-cols-2 rounded-lg bg-accent-light p-1 text-sm font-semibold">
+        <span
+          aria-hidden="true"
+          className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-md bg-white shadow-sm transition-transform duration-300 ${registerMode ? 'translate-x-full' : ''}`}
+        />
+        <Link
+          to={`/login?redirect=${encodeURIComponent(returnTo)}`}
+          aria-current={!registerMode ? 'page' : undefined}
+          className={`relative rounded-md py-2.5 text-center ${registerMode ? 'text-muted' : 'text-ink'}`}
+        >
+          Sign in
+        </Link>
+        <Link
+          to={`/register?redirect=${encodeURIComponent(returnTo)}`}
+          aria-current={registerMode ? 'page' : undefined}
+          className={`relative rounded-md py-2.5 text-center ${registerMode ? 'text-ink' : 'text-muted'}`}
+        >
+          Create account
+        </Link>
+      </nav>
+      <h1 className="mb-6 font-display text-3xl font-medium tracking-tight">
+        {registerMode ? 'Join the trail.' : 'Welcome back.'}
       </h1>
-      <p className="mb-8 mt-4 text-sm leading-relaxed text-muted">
-        {registerMode ? 'Find your wild with WYLDERNESS.' : 'Your next adventure awaits.'}
-      </p>
       {!registerMode && state?.reset && (
-        <div role="status" className="mb-6 border border-line bg-accent-light p-4 text-sm">
+        <div role="status" className="mb-6 rounded-lg border border-line bg-accent-light p-4 text-sm">
           Your password is reset. Sign in with your new password.
         </div>
       )}
@@ -136,7 +151,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           ref={errorSummary}
           role="alert"
           tabIndex={-1}
-          className="mb-6 border border-rust bg-surface p-4 text-sm text-rust"
+          className="mb-6 rounded-lg border border-rust bg-surface p-4 text-sm text-rust"
         >
           {error.message}
         </div>
@@ -183,7 +198,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           label="Password"
           type="password"
           autoComplete={registerMode ? 'new-password' : 'current-password'}
-          placeholder={registerMode ? 'Create a password' : 'Enter your password'}
+          placeholder={registerMode ? 'At least 8 characters' : 'Enter your password'}
           required
           value={values.password}
           onChange={(event) => changeField('password', event.target.value)}
@@ -192,16 +207,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         />
         {!registerMode && (
           <Link
-            className="block text-right text-sm text-accent underline"
+            className="block text-right text-sm text-muted underline underline-offset-4 hover:text-ink"
             to="/forgot-password"
           >
             Forgot password?
           </Link>
-        )}
-        {registerMode && (
-          <p className="text-xs text-muted" aria-live="polite">
-            8+ characters ? At most 72 UTF-8 bytes
-          </p>
         )}
         {registerMode && (
           <FormField
@@ -220,17 +230,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <button type="submit" className="button-primary w-full" disabled={pending}>
           {pending ? pendingLabel : idleLabel}
         </button>
-        <p className="flex items-center justify-center gap-2 text-xs text-muted">
-          <FiLock aria-hidden="true" />
-          Your details stay with your account.
-        </p>
       </form>
-      <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
-        {registerMode ? 'Already part of the journey?' : 'New to WYLDERNESS?'}{' '}
-        <Link to={otherPath} className="font-medium text-accent underline underline-offset-4">
-          {registerMode ? 'Sign in' : 'Create an account'}
-        </Link>
-      </p>
     </>
   );
 }

@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiShoppingBag, FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import { useAppSelector } from '../../redux/hooks';
 import { selectCanCheckout, selectCartItemCount } from '../../redux/slices/cart-slice';
 import { CartItems } from '../../components/cart/CartItems';
 import { CartSummary } from '../../components/cart/CartSummary';
-import { formatMoney } from '../../lib/currency';
-import { useState } from 'react';
 import { CouponDrawer } from '../../components/cart/CouponDrawer';
+import { CartSuggestions } from '../../components/cart/CartSuggestions';
+import { PageState } from '../../components/PageState';
+import { formatMoney } from '../../lib/currency';
 
+// The page fills the viewport: the item list and summary scroll in their own panels.
 export function CartPage() {
   const [offersOpen, setOffersOpen] = useState(false);
   const count = useAppSelector(selectCartItemCount);
@@ -17,75 +20,79 @@ export function CartPage() {
 
   if (!count) {
     return (
-      <section className="mx-auto max-w-xl px-5 py-24 text-center">
-        <FiShoppingBag size={48} className="mx-auto mb-7 text-pine" />
-        <h1 className="font-display text-3xl font-bold">Room for your next adventure.</h1>
-        <p className="my-5 text-muted">
-          A few considered essentials. A world of possibilities.
-        </p>
-        <Link to="/shop" className="button-primary inline-block">
-          Explore gear
-        </Link>
-        <button
-          className="mt-5 block min-h-11 w-full text-sm underline"
-          onClick={() => setOffersOpen(true)}
+      <div className="h-full overflow-y-auto">
+        <PageState
+          state="empty"
+          title="Leave room for the journey."
+          message="Your bag is empty. Start with something that takes you outside."
+          action={{ to: '/shop', label: 'Explore the collection' }}
         >
-          Explore promotional offers
-        </button>
+          <button className="mt-4 text-xs text-muted underline" onClick={() => setOffersOpen(true)}>
+            See current offers
+          </button>
+        </PageState>
         <CouponDrawer open={offersOpen} close={() => setOffersOpen(false)} />
-      </section>
+      </div>
     );
   }
 
   return (
-    <section className="commerce-shell pb-32 md:pb-12">
-      <p className="eyebrow text-muted">YOUR NEXT OUTSIDE / THE BAG</p>
-      <h1 className="mb-2 mt-4 font-display text-4xl font-bold">Ready when you are.</h1>
-      <p className="mb-8 text-sm text-muted">
-        {count} {count === 1 ? 'piece' : 'pieces'} of your next expedition. Adding gear does
-        not reserve stock.
-      </p>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
-        <div>
+    <section className="mx-auto flex h-full max-w-7xl flex-col px-4 pt-5 sm:px-6 lg:px-8">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-2xl font-medium">
+          Your bag{' '}
+          <span className="text-base font-medium text-muted">
+            ({count} {count === 1 ? 'item' : 'items'})
+          </span>
+        </h1>
+        <Link to="/shop" className="flex items-center gap-2 text-sm font-medium text-pine">
+          <FiArrowLeft aria-hidden="true" />
+          Continue Shopping
+        </Link>
+      </div>
+      <div className="grid min-h-0 flex-1 gap-6 md:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-h-0 overflow-y-auto pb-4 pr-1">
           <CartItems />
-          <Link to="/shop" className="mt-6 inline-flex items-center gap-2 text-sm underline">
-            <FiArrowLeft />
-            Continue Shopping
-          </Link>
+          <CartSuggestions />
         </div>
-        <aside className="lg:sticky lg:top-6">
-          <div className="hidden md:block">
-            <CartSummary />
-          </div>
-          <details open className="md:hidden">
-            <summary className="mb-4 cursor-pointer font-semibold">
-              Offers & price breakdown
-            </summary>
-            <CartSummary />
-          </details>
-          <button
-            disabled={!ready}
-            className="button-primary mt-5 hidden w-full md:block"
-            onClick={() => navigate('/checkout')}
-          >
-            Proceed to Checkout →
-          </button>
+        <aside className="hidden min-h-0 flex-col pb-4 md:flex">
+          <CartSummary
+            action={
+              <button
+                disabled={!ready}
+                className="button-primary min-h-12 w-full"
+                onClick={() => navigate('/checkout')}
+              >
+                Proceed to Checkout <FiArrowRight aria-hidden="true" />
+              </button>
+            }
+          />
         </aside>
       </div>
-      <div className="commerce-bottom-bar md:hidden">
-        <div>
-          <p className="text-xs text-muted">Total payable</p>
-          <strong className="text-pine">
-            {quote ? formatMoney(quote.payableMinor) : 'Updating…'}
-          </strong>
+      <div className="-mx-4 border-t border-line bg-canvas px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 md:hidden">
+        <details className="mb-3">
+          <summary className="cursor-pointer text-sm font-semibold">
+            Offers & price breakdown
+          </summary>
+          <div className="mt-3 max-h-[45dvh] overflow-y-auto">
+            <CartSummary />
+          </div>
+        </details>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs text-muted">Total payable</p>
+            <strong className="font-display text-lg text-deal">
+              {quote ? formatMoney(quote.payableMinor) : 'Updating…'}
+            </strong>
+          </div>
+          <button
+            className="button-primary"
+            disabled={!ready}
+            onClick={() => navigate('/checkout')}
+          >
+            Checkout <FiArrowRight aria-hidden="true" />
+          </button>
         </div>
-        <button
-          className="button-primary"
-          disabled={!ready}
-          onClick={() => navigate('/checkout')}
-        >
-          Checkout →
-        </button>
       </div>
     </section>
   );

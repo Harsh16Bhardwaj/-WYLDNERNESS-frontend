@@ -1,73 +1,83 @@
 import { Link } from 'react-router-dom';
+import { RidgeMark } from './Illustrations';
 
 const phone = import.meta.env.VITE_SUPPORT_PHONE as string | undefined;
 const email = import.meta.env.VITE_SUPPORT_EMAIL as string | undefined;
 
-function ContactLinks() {
-  return (
-    <div className="flex flex-wrap items-center gap-5 text-sm">
-      <Link to="/help" className="underline underline-offset-4">
-        Help & Contact
-      </Link>
-      {phone && <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`}>{phone}</a>}
-      {email && <a href={`mailto:${email}`}>Contact us</a>}
-    </div>
-  );
-}
+const columns = [
+  {
+    title: 'Shop',
+    links: [
+      { to: '/shop/wear', label: 'Wear' },
+      { to: '/shop/carry', label: 'Carry' },
+      { to: '/shop/dwell', label: 'Dwell' },
+      { to: '/shop?quick=new', label: 'New arrivals' },
+    ],
+  },
+  {
+    title: 'Plan',
+    links: [
+      { to: '/checklist', label: 'Packing list' },
+      { to: '/account/orders', label: 'Track an order' },
+      { to: '/help', label: 'Help & contact' },
+    ],
+  },
+  {
+    title: 'Account',
+    links: [
+      { to: '/account/profile', label: 'Your profile' },
+      { to: '/account/addresses', label: 'Addresses' },
+      { to: '/cart', label: 'Your bag' },
+    ],
+  },
+];
 
-export function MinimalFooter() {
+// Navigation and the ridge wordmark provide a quiet close to the page.
+export function Footer() {
   return (
-    <footer className="border-t border-line bg-canvas px-6 py-7">
-      <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-5">
-        <div>
-          <Link to="/" className="font-display text-lg font-bold tracking-tight">
-            WYLDERNESS
+    <footer className="bg-ink text-white">
+      <div className="mx-auto grid max-w-7xl grid-cols-3 gap-6 border-t border-white/15 px-6 py-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="col-span-3 lg:col-span-1">
+          <Link to="/" className="flex items-center gap-2">
+            <RidgeMark className="h-6 w-7" strokeWidth={9} />
+            <span className="font-display text-lg font-extrabold tracking-tight">WYLDERNESS</span>
           </Link>
-          <p className="mt-2 text-xs text-muted">
-            © {new Date().getFullYear()} WYLDERNESS · Wilderness, considered.
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/65">
+            Gear for wearing, carrying and making camp. Delivered across India, cash on delivery.
           </p>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm text-white/75">
+            {phone && <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`}>{phone}</a>}
+            {email && <a href={`mailto:${email}`}>Contact us</a>}
+          </div>
         </div>
-        <ContactLinks />
+        {columns.map((column, index) => (
+          <nav key={column.title} aria-label={column.title}>
+            <h2 className="label-mono mb-4 text-lichen">
+              0{index + 1} / {column.title}
+            </h2>
+            <ul className="space-y-2.5 text-sm text-white/75">
+              {column.links.map((link) => (
+                <li key={link.label}>
+                  <Link to={link.to} className="transition-colors hover:text-white">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-    </footer>
-  );
-}
-
-export function LandingFooter() {
-  return (
-    <footer className="border-t border-line bg-canvas">
-      <section className="relative mx-3 my-6 overflow-hidden bg-paper sm:mx-6">
-        <img
-          src="/editorial/mountains.jpg"
-          alt="Wide alpine country beneath snow-covered peaks"
-          className="absolute inset-0 h-full w-full object-cover"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-ink/60" />
-        <div className="relative z-10 px-7 pb-6 pt-16 text-white sm:px-12 sm:pt-20">
-          <p className="mb-5 text-sm">Wilderness, considered.</p>
-          <h2 className="max-w-lg font-display text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
-            Good gear.
-            <br />
-            Better stories.
-          </h2>
-          <p className="mb-7 mt-5 text-base">See you out there.</p>
-          <Link
-            to="/shop"
-            className="inline-flex min-h-12 items-center bg-canvas px-6 py-3 text-sm font-semibold text-ink"
-          >
-            Explore Gear
-          </Link>
-          <p className="footer-wordmark mt-16 font-display font-extrabold" aria-hidden="true">
-            WYLDERNESS
-          </p>
-        </div>
-      </section>
-      <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-5 px-6 py-6">
-        <p className="text-xs text-muted">
-          © {new Date().getFullYear()} WYLDERNESS · Fictional assessment store.
+      <div className="overflow-hidden px-6">
+        <p
+          aria-hidden="true"
+          className="mx-auto max-w-7xl select-none text-center font-display text-[15vw] font-extrabold leading-[0.8] tracking-tighter text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.22)] xl:text-[12rem]"
+        >
+          WYLDERNESS
         </p>
-        <ContactLinks />
+      </div>
+      <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-6 py-5 font-mono text-[10px] tracking-[0.12em] text-white/50 uppercase">
+        <span>© {new Date().getFullYear()} WYLDERNESS</span>
+        <span>Wear / Carry / Dwell</span>
       </div>
     </footer>
   );

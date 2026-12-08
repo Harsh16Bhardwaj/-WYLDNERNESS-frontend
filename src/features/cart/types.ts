@@ -79,5 +79,6 @@ export interface CouponOffer {
     maxDiscountMinor: number | null;
     expiresAt: string;
     collectionGroups: string[];
+    customerType: 'all' | 'new' | 'returning';
   } | null;
 }

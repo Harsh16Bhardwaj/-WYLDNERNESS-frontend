@@ -1,18 +1,25 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '../../redux/hooks';
-import { logout, profileUpdated, type User } from '../../redux/slices/auth-slice';
-import { explorerOptions, selectedLabels } from '../../features/preferences/options';
-import { profileSchema } from '../../features/auth/auth.schema';
-import { apiRequest, toApiError } from '../../lib/api-client';
-import { FormField } from '../../components/FormField';
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import {
+  logout,
+  profileUpdated,
+  type User,
+} from "../../redux/slices/auth-slice";
+import {
+  explorerOptions,
+  selectedLabels,
+} from "../../features/preferences/options";
+import { profileSchema } from "../../features/auth/auth.schema";
+import { apiRequest, toApiError } from "../../lib/api-client";
+import { FormField } from "../../components/FormField";
 
 const preferenceGroups = [
-  { key: 'activities', label: 'Activities' },
-  { key: 'conditions', label: 'Conditions' },
-  { key: 'seasons', label: 'Seasons' },
-  { key: 'tripDuration', label: 'Trip duration' },
-  { key: 'collectionGroups', label: 'Collections' },
+  { key: "activities", label: "Activities" },
+  { key: "conditions", label: "Conditions" },
+  { key: "seasons", label: "Seasons" },
+  { key: "tripDuration", label: "Trip duration" },
+  { key: "collectionGroups", label: "Collections" },
 ] as const;
 
 export function ProfilePage() {
@@ -20,16 +27,17 @@ export function ProfilePage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>({});
-  const [saveError, setSaveError] = useState('');
-  const [message, setMessage] = useState('');
+  const [saveError, setSaveError] = useState("");
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    document.title = 'Your account ? WYLDERNESS';
+    document.title = "Your account — WYLDERNESS";
   }, []);
+
   if (!user) {
     return null;
   }
@@ -42,10 +50,12 @@ export function ProfilePage() {
     setFirstName(user.firstName);
     setLastName(user.lastName);
     setFields({});
-    setSaveError('');
-    setMessage('');
+    setSaveError("");
+    setMessage("");
     setIsEditing(true);
   }
+
+
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,10 +63,11 @@ export function ProfilePage() {
       return;
     }
 
+    //input vlaidation
     const parsed = profileSchema.safeParse({ firstName, lastName });
     setFields({});
-    setSaveError('');
-
+    setSaveError("");
+    // displays multiple valdiation errors
     if (!parsed.success) {
       const errors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -65,77 +76,110 @@ export function ProfilePage() {
       setFields(errors);
       return;
     }
-
     setIsSaving(true);
 
+
+
+    // save profile to backend
     try {
-      const updatedUser = await apiRequest<User>('/users/me/profile', {
-        method: 'PATCH',
+      const updatedUser = await apiRequest<User>("/users/me/profile", {
+        method: "PATCH",
         body: JSON.stringify(parsed.data),
       });
-
       dispatch(profileUpdated(updatedUser));
       setIsEditing(false);
-      setMessage('Profile updated.');
+      setMessage("Profile updated.");
+
     } catch (error) {
       const details = toApiError(error);
       setFields(details.fields ?? {});
       setSaveError(details.message);
+      setMessage("");
     } finally {
       setIsSaving(false);
     }
   }
 
+  /* Keep the account visible until logout is confirmed. */
   const signOut = async () => {
     try {
       await dispatch(logout()).unwrap();
-      navigate('/', { replace: true });
+      navigate("/", { replace: true });
     } catch {
-      /* Keep the account visible until logout is confirmed. */
     }
   };
 
   return (
     <section>
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-5">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Your profile.</h1>
-          <p className="mt-3 text-base text-muted">A little place for your next adventure.</p>
-        </div>
-        <button
+      <div className="relative mb-8 overflow-hidden rounded-lg bg-pine p-6 text-white sm:p-8">
+        <div className="relative flex flex-wrap items-center gap-5">
+          <span
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-paper font-display text-2xl font-bold uppercase text-pine ring-4 ring-lichen ring-offset-4 ring-offset-pine"
+            aria-hidden="true"
+          >
+            {user.firstName.charAt(0)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-2xl font-medium tracking-tight">Hello, wanderer.</h1>
+            <p className="mt-1 break-words text-sm text-white/80">{user.email}</p>
+            <p className="mt-1 text-xs text-white/60">
+              Member since{" "}
+              {new Intl.DateTimeFormat("en-IN", { dateStyle: "long" }).format(
+                new Date(user.createdAt),
+              )}
+            </p>
+          </div>
+          <button
           onClick={() => {
             void signOut();
           }}
-          className="text-link"
-          disabled={isSaving || mutationStatus === 'loading'}
+          className="rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold hover:bg-white/10"
+          disabled={isSaving || mutationStatus === "loading"}
         >
-          {mutationStatus === 'loading' ? 'Signing out?' : 'Sign out'}
+          {mutationStatus === "loading" ? "Signing out…" : "Sign out"}
         </button>
+        </div>
       </div>
       {error && (
-        <div role="alert" className="mb-6 border border-rust p-4 text-sm text-rust">
+        <div
+          role="alert"
+          className="mb-6 border border-rust p-4 text-sm text-rust"
+        >
           {error.message}
         </div>
       )}
-      <div className="mb-8 flex items-center gap-5 border-b border-line pb-8">
-        <span
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink text-2xl font-medium text-white"
-          aria-hidden="true"
-        >
-          {user.firstName.charAt(0)}
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-xl font-semibold">{user.name}</h2>
-          <p className="mt-1 break-words text-sm text-muted">{user.email}</p>
-          <p className="mt-2 text-xs text-muted">
-            Member since{' '}
-            {new Intl.DateTimeFormat('en-IN', { dateStyle: 'long' }).format(
-              new Date(user.createdAt),
-            )}
-          </p>
-        </div>
+      <div className="mb-8 grid gap-4 sm:grid-cols-2">
+        {[
+          {
+            to: "/account/addresses",
+            title: "Manage addresses",
+            text: "Add or edit your delivery addresses.",
+            image: "/editorial/mountains.jpg",
+          },
+          {
+            to: "/account/orders",
+            title: "View and track orders",
+            text: "Your order history and delivery updates.",
+            image: "/editorial/camp.jpg",
+          },
+        ].map((shortcut) => (
+          <Link
+            key={shortcut.to}
+            to={shortcut.to}
+            className="card group flex items-center gap-4 p-4 transition hover:border-pine"
+          >
+            <img src={shortcut.image} alt="" className="h-16 w-24 shrink-0 rounded-md object-cover" />
+            <span className="min-w-0">
+              <span className="block font-display font-medium group-hover:text-pine">
+                {shortcut.title} →
+              </span>
+              <span className="mt-1 block text-sm text-muted">{shortcut.text}</span>
+            </span>
+          </Link>
+        ))}
       </div>
-      <h2 className="mb-5 text-lg font-semibold">Account details</h2>
+      <section className="card p-5 sm:p-6">
+      <h2 className="mb-5 font-display text-lg font-medium">Account details</h2>
       {message && (
         <p role="status" className="mb-5 text-sm text-pine">
           {message}
@@ -173,7 +217,7 @@ export function ProfilePage() {
           )}
           <div className="flex gap-5">
             <button className="button-primary" disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save changes'}
+              {isSaving ? "Saving..." : "Save changes"}
             </button>
             <button
               type="button"
@@ -189,13 +233,13 @@ export function ProfilePage() {
         <>
           <dl className="grid gap-5 sm:grid-cols-2">
             {[
-              ['First name', user.firstName],
-              ['Last name', user.lastName],
-              ['Email address', user.email],
+              ["First name", user.firstName],
+              ["Last name", user.lastName],
+              ["Email address", user.email],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="mb-2 text-sm font-medium">{label}</dt>
-                <dd className="min-h-12 break-words border border-line bg-surface px-4 py-3 text-base">
+                <dd className="min-h-12 break-words rounded-lg border border-line bg-canvas px-4 py-3 text-base">
                   {value}
                 </dd>
               </div>
@@ -204,30 +248,17 @@ export function ProfilePage() {
           <button
             className="text-link mt-5"
             onClick={startEditing}
-            disabled={mutationStatus === 'loading'}
+            disabled={mutationStatus === "loading"}
           >
             Edit profile
           </button>
         </>
       )}
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <Link to="/account/addresses" className="border border-line p-5 hover:bg-paper/40">
-          <span className="block font-semibold">Manage addresses</span>
-          <span className="mt-2 block text-sm text-muted">
-            Add or edit your delivery addresses.
-          </span>
-        </Link>
-        <Link to="/account/orders" className="border border-line p-5 hover:bg-paper/40">
-          <span className="block font-semibold">View and track orders</span>
-          <span className="mt-2 block text-sm text-muted">
-            Your order history and delivery updates.
-          </span>
-        </Link>
-      </div>
-      <section className="mt-10 border-t border-line pt-7">
+      </section>
+      <section className="card mt-6 p-5 sm:p-6">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold">Your kind of outside</h2>
+            <h2 className="font-display text-lg font-medium">Your kind of outside</h2>
             <p className="mt-2 text-sm text-muted">
               The interests you have shared with WYLDERNESS.
             </p>
@@ -242,8 +273,10 @@ export function ProfilePage() {
               <div key={key}>
                 <dt className="mb-2 text-sm font-medium">{label}</dt>
                 <dd className="text-sm leading-relaxed text-muted">
-                  {selectedLabels(explorerOptions[key], user.preferences![key]).join(', ') ||
-                    'No specific preference'}
+                  {selectedLabels(
+                    explorerOptions[key],
+                    user.preferences![key],
+                  ).join(", ") || "No specific preference"}
                 </dd>
               </div>
             ))}
@@ -251,15 +284,16 @@ export function ProfilePage() {
               <dt className="mb-2 text-sm font-medium">Experience</dt>
               <dd className="text-sm text-muted">
                 {explorerOptions.experienceLevel.find(
-                  (option) => option.value === user.preferences?.experienceLevel,
-                )?.label ?? 'No specific preference'}
+                  (option) =>
+                    option.value === user.preferences?.experienceLevel,
+                )?.label ?? "No specific preference"}
               </dd>
             </div>
           </dl>
         ) : (
           <p className="text-sm leading-relaxed text-muted">
-            You haven?t chosen any interests yet. Add them whenever you feel like exploring a
-            little further.
+            You haven’t chosen any interests yet. Add them whenever you feel
+            like exploring a little further.
           </p>
         )}
       </section>

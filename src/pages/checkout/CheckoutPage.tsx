@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiCheck, FiTruck, FiLock } from 'react-icons/fi';
+import { FiArrowLeft, FiCheck, FiLock, FiTruck } from 'react-icons/fi';
+import { GiCash } from 'react-icons/gi';
+import { PageState } from '../../components/PageState';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { selectCanCheckout } from '../../redux/slices/cart-slice';
 import { placeOrder } from '../../redux/slices/orders-slice';
@@ -9,7 +11,7 @@ import { CartItems } from '../../components/cart/CartItems';
 import { CartSummary } from '../../components/cart/CartSummary';
 import { formatMoney } from '../../lib/currency';
 
-const stages = ['Delivery address', 'Delivery', 'Payment'];
+const stages = ['Address', 'Delivery', 'Payment'];
 
 export function CheckoutPage() {
   const [step, setStep] = useState(0);
@@ -31,9 +33,7 @@ export function CheckoutPage() {
 
   useEffect(() => {
     if (!addresses.some((address) => address.id === addressId)) {
-      setAddressId(
-        addresses.find((address) => address.isDefault)?.id ?? addresses[0]?.id ?? '',
-      );
+      setAddressId(addresses.find((address) => address.isDefault)?.id ?? addresses[0]?.id ?? '');
     }
   }, [addresses, addressId]);
 
@@ -94,12 +94,14 @@ export function CheckoutPage() {
 
   if (!cart.items.length && !pending) {
     return (
-      <section className="commerce-shell py-20 text-center">
-        <h1 className="font-display text-3xl font-bold">A little gear comes first.</h1>
-        <Link to="/shop" className="button-primary mt-7 inline-block">
-          Explore the collection
-        </Link>
-      </section>
+      <div className="h-full overflow-y-auto">
+        <PageState
+          state="empty"
+          title="A little gear comes first."
+          message="Your bag is empty, so there’s nothing to check out yet."
+          action={{ to: '/shop', label: 'Shop gear' }}
+        />
+      </div>
     );
   }
 
@@ -121,136 +123,151 @@ export function CheckoutPage() {
       void submit();
     }
   };
+  const back = () => (step ? setStep((value) => value - 1) : navigate('/cart'));
 
+  // One screen: the step content and the summary scroll inside their own panels.
   return (
-    <section className="commerce-shell pb-36 md:pb-12">
-      <p className="eyebrow text-muted">THE LAST FEW STEPS / CHECKOUT</p>
-      <h1 className="mb-8 mt-3 font-display text-4xl font-bold">A clear path to outside.</h1>
-      <ol className="mb-10 grid grid-cols-3 gap-3">
+    <section className="mx-auto flex h-full max-w-7xl flex-col px-4 pt-4 sm:px-6 lg:px-8">
+      <ol className="mx-auto mb-5 flex w-full max-w-md items-center" aria-label="Checkout steps">
         {stages.map((title, index) => (
           <li
             key={title}
-            className={`border-t-2 pt-3 text-xs sm:text-sm ${index <= step ? 'border-pine text-pine' : 'border-line text-muted'}`}
+            className={`flex items-center ${index < stages.length - 1 ? 'flex-1' : ''}`}
             aria-current={index === step ? 'step' : undefined}
           >
-            <span className="mb-2 block font-mono">
-              {index < step ? <FiCheck /> : `0${index + 1}`}
-            </span>
-            <button disabled={index > step || pending} onClick={() => setStep(index)}>
-              {title}
+            <button
+              disabled={index > step || pending}
+              onClick={() => setStep(index)}
+              className="flex items-center gap-2 text-xs font-semibold sm:text-sm"
+            >
+              <span
+                className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs ${index <= step ? 'border-pine bg-pine text-white' : 'border-control text-muted'}`}
+              >
+                {index < step ? <FiCheck aria-hidden="true" /> : index + 1}
+              </span>
+              <span className={index <= step ? 'text-ink' : 'text-muted'}>{title}</span>
             </button>
+            {index < stages.length - 1 && (
+              <span
+                className={`mx-2 h-0.5 flex-1 rounded-full ${index < step ? 'bg-pine' : 'bg-line'}`}
+              />
+            )}
           </li>
         ))}
       </ol>
-      <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-14">
-        <div>
-          {step > 0 && selected && (
-            <details className="mb-6 border border-line bg-white p-5">
-              <summary className="cursor-pointer text-sm font-semibold">
-                Delivery address / {selected.fullName}
-              </summary>
-              <div className="mt-4">
-                <AddressText address={selected} />
-                <button
-                  className="mt-3 text-sm underline"
-                  disabled={pending}
-                  onClick={() => setStep(0)}
-                >
-                  Change address
-                </button>
-              </div>
-            </details>
-          )}
-          <section hidden={step !== 0} aria-label="Delivery address stage">
-            <h2 className="mb-5 font-display text-2xl font-bold">
-              Where should the trail begin?
-            </h2>
-            <AddressBook selectedId={addressId} select={setAddressId} />
-          </section>
-          {step === 1 && (
-            <section aria-label="Delivery stage">
-              <h2 className="font-display text-2xl font-bold">
-                Considered, from door to trail.
-              </h2>
-              <div className="my-5 border border-pine bg-lichen/10 p-5">
-                <p className="flex items-center gap-2 font-semibold">
-                  <FiTruck />
-                  Standard delivery
-                </p>
-                <p className="mt-3 text-sm text-muted">
-                  Fictional estimate: 3–5 working days. The assessment tracking demonstration
-                  progresses in 20-second stages.
-                </p>
-                <p className="mt-3 text-sm">
-                  {cart.quote?.deliveryChargeMinor
-                    ? formatMoney(cart.quote.deliveryChargeMinor)
-                    : 'Free standard delivery'}
-                </p>
-              </div>
-              {selected && <AddressText address={selected} />}
-              <CartItems compact readOnly />
+      <div className="grid min-h-0 flex-1 gap-6 md:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-h-0 flex-col">
+          <div className="min-h-0 flex-1 overflow-y-auto pb-4 pr-1">
+            <section hidden={step !== 0} aria-label="Delivery address stage">
+              <h1 className="mb-4 font-display text-xl font-medium">Delivery address</h1>
+              <AddressBook selectedId={addressId} select={setAddressId} />
             </section>
-          )}
-          {step === 2 && (
-            <section aria-label="Payment stage">
-              <h2 className="font-display text-2xl font-bold">One last, simple choice.</h2>
-              <label className="my-6 flex items-start gap-3 border border-pine bg-white p-5">
-                <input type="radio" name="payment" checked readOnly />
-                <span>
-                  <strong>Cash on Delivery</strong>
-                  <span className="mt-2 block text-sm text-muted">
-                    Fictional assessment purchase. No real payment is collected, and no actual
-                    goods are shipped.
+            {step === 1 && (
+              <section aria-label="Delivery stage" className="space-y-4">
+                <h1 className="font-display text-xl font-medium">Delivery</h1>
+                {selected && (
+                  <div className="card flex items-start justify-between gap-4 p-4">
+                    <AddressText address={selected} />
+                    <button
+                      className="shrink-0 text-sm font-semibold text-pine underline"
+                      disabled={pending}
+                      onClick={() => setStep(0)}
+                    >
+                      Change
+                    </button>
+                  </div>
+                )}
+                <div className="card flex items-center gap-4 border-pine bg-accent-light p-4">
+                  <FiTruck size={22} className="shrink-0 text-pine" aria-hidden="true" />
+                  <div className="flex-1">
+                    <p className="font-semibold">Standard delivery · 3–5 working days</p>
+                  </div>
+                  <strong className="text-deal">
+                    {cart.quote?.deliveryChargeMinor
+                      ? formatMoney(cart.quote.deliveryChargeMinor)
+                      : 'Free'}
+                  </strong>
+                </div>
+                <CartItems compact readOnly />
+              </section>
+            )}
+            {step === 2 && (
+              <section aria-label="Payment stage" className="space-y-4">
+                <h1 className="font-display text-xl font-medium">Payment</h1>
+                <label className="card flex items-center gap-4 border-pine p-4">
+                  <input type="radio" name="payment" checked readOnly />
+                  <GiCash size={24} className="text-pine" aria-hidden="true" />
+                  <span>
+                    <strong className="block">Cash on Delivery</strong>
+                    <span className="text-sm text-muted">Pay when your order arrives.</span>
                   </span>
-                </span>
-              </label>
-              <p className="mb-5 flex items-center gap-2 text-sm text-muted">
-                <FiLock />
-                No card, UPI or banking details required.
+                </label>
+                <p className="flex items-center gap-2 text-sm text-muted">
+                  <FiLock aria-hidden="true" />
+                  No card or UPI details needed.
+                </p>
+                <label className="flex items-start gap-3 rounded-lg bg-accent-light p-4 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={confirmed}
+                    disabled={pending}
+                    onChange={(event) => setConfirmed(event.target.checked)}
+                  />
+                  <span>
+                    I have reviewed the delivery address, products and final payable amount.
+                  </span>
+                </label>
+              </section>
+            )}
+            {error && (
+              <p role="alert" className="mt-4 rounded-lg border border-clay p-4 text-sm text-clay">
+                {error.message}
               </p>
-              <label className="flex items-start gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  checked={confirmed}
-                  disabled={pending}
-                  onChange={(event) => setConfirmed(event.target.checked)}
-                />
-                <span>
-                  I have reviewed the delivery address, products and final payable amount.
-                </span>
-              </label>
-            </section>
-          )}
-          {error && (
-            <p role="alert" className="mt-6 border border-clay p-4 text-sm text-clay">
-              {error.message}
-            </p>
-          )}
-          <div className="mt-8 flex items-center justify-between gap-4">
+            )}
+          </div>
+          <div className="hidden items-center justify-between gap-4 border-t border-line py-4 md:flex">
             <button
-              className="min-h-11 text-sm underline"
+              className="flex min-h-11 items-center gap-2 text-sm font-medium"
               disabled={pending}
-              onClick={() => (step ? setStep((value) => value - 1) : navigate('/cart'))}
+              onClick={back}
             >
-              ← {step ? 'Back' : 'Back to bag'}
-            </button>
-            <button
-              className="button-primary hidden md:block"
-              disabled={!stageReady || pending}
-              onClick={act}
-            >
-              {label}
+              <FiArrowLeft aria-hidden="true" /> {step ? 'Back' : 'Back to bag'}
             </button>
           </div>
         </div>
-        <aside className="lg:sticky lg:top-6">
-          <CartSummary />
+        <aside className="hidden min-h-0 flex-col pb-4 md:flex">
+          <CartSummary
+            action={
+              <button
+                className="button-primary min-h-12 w-full"
+                disabled={!stageReady || pending}
+                onClick={act}
+              >
+                {label}
+              </button>
+            }
+          />
         </aside>
       </div>
-      <div className="commerce-bottom-bar md:hidden">
-        <div>
+      <details className="-mx-4 border-t border-line bg-canvas px-4 pt-3 md:hidden">
+        <summary className="cursor-pointer text-sm font-semibold">Price breakdown</summary>
+        <div className="mt-3 max-h-[40dvh] overflow-y-auto">
+          <CartSummary />
+        </div>
+      </details>
+      <div className="-mx-4 flex items-center justify-between gap-3 bg-canvas px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 md:hidden">
+        <button
+          aria-label={step ? 'Back' : 'Back to bag'}
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-control"
+          disabled={pending}
+          onClick={back}
+        >
+          <FiArrowLeft aria-hidden="true" />
+        </button>
+        <div className="flex-1">
           <p className="text-xs text-muted">Total payable</p>
-          <strong className="text-pine">
+          <strong className="font-display text-deal">
             {cart.quote ? formatMoney(cart.quote.payableMinor) : 'Updating…'}
           </strong>
         </div>

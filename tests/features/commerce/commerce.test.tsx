@@ -127,10 +127,10 @@ describe('purchase journey', () => {
     const user = userEvent.setup();
     await waitFor(() =>
       expect(
-        screen.getByRole('button', { name: 'Proceed to Checkout →' }).hasAttribute('disabled'),
+        screen.getByRole('button', { name: 'Proceed to Checkout' }).hasAttribute('disabled'),
       ).toBe(false),
     );
-    await user.click(screen.getByRole('button', { name: 'Proceed to Checkout →' }));
+    await user.click(screen.getByRole('button', { name: 'Proceed to Checkout' }));
     await screen.findByRole('form', { name: 'Sign in' });
     expect(screen.getByLabelText('Current path').textContent).toBe(
       '/login?redirect=%2Fcheckout',

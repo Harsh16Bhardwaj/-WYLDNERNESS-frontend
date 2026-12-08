@@ -168,7 +168,7 @@ export function CouponDrawer({ open, close }: { open: boolean; close: () => void
             )}
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="font-display font-bold">{offer.coupon?.title}</h3>
+                <h3 className="font-display font-medium">{offer.coupon?.title}</h3>
                 <p className="mt-2 flex items-center gap-2 font-mono text-sm">
                   <FiTag />
                   {offer.code}

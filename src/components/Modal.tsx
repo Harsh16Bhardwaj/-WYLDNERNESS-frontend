@@ -54,7 +54,7 @@ export function Modal({
       }}
     >
       <div className="flex items-center justify-between gap-4 border-b border-line pb-5">
-        <h2 id={titleId} className="font-display text-2xl font-bold">
+        <h2 id={titleId} className="font-display text-2xl font-medium">
           {title}
         </h2>
         <button

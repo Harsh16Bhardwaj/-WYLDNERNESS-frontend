@@ -33,7 +33,7 @@ const stages = [
 
 export function TrackingTimeline({ record }: { record: TrackingRecord }) {
   return (
-    <ol className="tracking-timeline" aria-label="Simulated delivery milestones">
+    <ol className="tracking-timeline" aria-label="Delivery milestones">
       {stages.map(({ status, Icon }, index) => {
         const reached = record.milestones.find((milestone) => milestone.status === status);
         const current = index === record.currentStage;

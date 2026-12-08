@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 export function HelpPage() {
   return (
     <section className="mx-auto max-w-3xl px-6 py-14">
-      <h1 className="font-display text-4xl font-semibold tracking-tight">
+      <h1 className="font-display text-4xl font-medium tracking-tight">
         A little help for the trail.
       </h1>
       <div className="mt-9 space-y-6">
@@ -29,17 +29,17 @@ export function HelpPage() {
           </summary>
           <p className="mt-4 leading-relaxed text-muted">
             Open a product to explore its colour gallery and available sizes or capacities.
-            Images show representative sizes; stock is shown for the selected SKU.
+            Images show representative sizes; stock is shown for the selected option.
           </p>
         </details>
         <details className="border-b border-line pb-5">
           <summary className="cursor-pointer font-semibold">
-            About launch prices and reviews
+            About launch prices and delivery
           </summary>
           <p className="mt-4 leading-relaxed text-muted">
-            WYLDERNESS is a fictional assessment store. Launch reference prices, product
-            specifications, policies and sample reviews are demonstration content. Sample
-            reviews are not verified purchases.
+            Launch prices are 10–15% below the original price shown on each product. Standard
+            delivery is free from ₹5,000 of merchandise, and every order is paid by cash on
+            delivery.
           </p>
         </details>
       </div>

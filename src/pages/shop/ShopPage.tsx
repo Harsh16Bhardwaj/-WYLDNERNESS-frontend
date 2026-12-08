@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import NumberFlow from '@number-flow/react';
-import { FiSliders } from 'react-icons/fi';
+import { FiChevronDown, FiSliders } from 'react-icons/fi';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { fetchCategories, fetchProducts } from '../../redux/slices/products-slice';
 import { buildProductQuery, cleanShopParams } from '../../features/products/shop-query';
@@ -14,6 +14,7 @@ import {
   MobileFilterDrawer,
   ShopSearch,
 } from '../../components/shop/ShopControls';
+import { OfferBanner } from '../../components/shop/OfferBanner';
 import { PageState } from '../../components/PageState';
 
 export function ShopPage() {
@@ -21,12 +22,16 @@ export function ShopPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+
   const dispatch = useAppDispatch();
   const products = useAppSelector((state) => state.products);
   const groups = useAppSelector((state) => state.navigation.groups);
+
   const [drawer, setDrawer] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
   const [discoverOrder, setDiscoverOrder] = useState<string[]>([]);
   const [retry, setRetry] = useState(0);
+
   const metadata = useMemo(
     () => ({
       categories: products.categories,
@@ -35,23 +40,26 @@ export function ShopPage() {
     }),
     [products.categories, products.collectionGroups, products.filterOptions],
   );
+
   const ready = products.categoriesStatus === 'succeeded';
   const validGroup = !group || products.collectionGroups.some((item) => item.id === group);
   const validCategory =
     !category ||
-    products.categories.some(
-      (item) => item.slug === category && item.collectionGroup === group,
-    );
+    products.categories.some((item) => item.slug === category && item.collectionGroup === group);
   const clean = ready ? cleanShopParams(params, metadata, category).toString() : '';
   const apiKey = buildProductQuery(new URLSearchParams(clean), group, category);
   const currentCategory = products.categories.find((item) => item.slug === category);
-  const title =
+  const searchTerm = params.get('q');
+  const groupName = products.collectionGroups.find((item) => item.id === group)?.name;
+  let title =
     currentCategory?.name ??
-    (group ? `${group.toUpperCase()} / Gear for outside` : 'Find your next outside.');
+    (groupName ? `${groupName.charAt(0)}${groupName.slice(1).toLowerCase()}` : 'All gear');
+
+  if (searchTerm) {
+    title = `Results for “${searchTerm}”`;
+  }
   const allIds = groups
-    .flatMap((item) =>
-      item.categories.flatMap((cat) => cat.products.map((product) => product.id)),
-    )
+    .flatMap((item) => item.categories.flatMap((cat) => cat.products.map((product) => product.id)))
     .join(',');
 
   useEffect(() => {
@@ -89,7 +97,7 @@ export function ShopPage() {
     },
     [setParams],
   );
-  const commitSearch = useCallback(
+  const search = useCallback(
     (value: string, replace = false) => {
       const next = new URLSearchParams(params);
 
@@ -103,6 +111,26 @@ export function ShopPage() {
     },
     [params, setParams],
   );
+  const newOnly = params.get('quick') === 'new';
+  const showNew = (value: boolean) => {
+    const next = new URLSearchParams(params);
+
+    if (value) {
+      next.set('quick', 'new');
+    } else {
+      next.delete('quick');
+    }
+
+    update(next);
+  };
+  // Desktop keeps the sidebar and can fold it away; smaller screens use the drawer.
+  const toggleFilters = () => {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      setShowFilters((value) => !value);
+    } else {
+      setDrawer(true);
+    }
+  };
   const target = (path: string) => {
     const next = new URLSearchParams(params);
     const [, , nextGroup, nextCategory] = path.split('/');
@@ -128,131 +156,98 @@ export function ShopPage() {
       <PageState
         title="This trail isn't on the map."
         message="That collection or category doesn't exist. Explore all gear to find your way."
+        state="missing"
+        action={{ to: '/shop', label: 'Explore all gear' }}
       />
     );
   }
 
   return (
     <section className="shop-shell">
-      <header className="mb-7">
-        <p className="mb-2 font-mono text-xs text-muted">Wilderness, considered.</p>
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-        <p className="mt-3 text-sm text-muted">
-          Considered equipment. Open-ended possibilities.
-        </p>
-      </header>
+      <OfferBanner />
       {ready ? (
-        <CategoryNavigation
-          metadata={metadata}
-          group={group}
-          category={category}
-          target={target}
-        />
+        <CategoryNavigation metadata={metadata} category={category} target={target} />
       ) : (
-        <div className="h-40 bg-accent-light" aria-label="Loading collections" />
+        <div
+          className="mb-8 h-48 rounded-lg bg-[#eeeee7] motion-safe:animate-pulse"
+          aria-label="Loading categories"
+        />
       )}
       {products.categoriesError && (
-        <div role="alert" className="my-5 border border-clay p-4">
+        <div role="alert" className="card my-5 border-clay p-4">
           {products.categoriesError}{' '}
           <button className="underline" onClick={() => void dispatch(fetchCategories())}>
             Retry categories
           </button>
         </div>
       )}
-      <section aria-label="Shopping tools" className="space-y-5 py-6">
-        <div className="flex flex-wrap gap-3">
-          {/* Navigation remounts the draft, cancelling timers for obsolete URL state. */}
-          <ShopSearch key={location.key} query={params.get('q') ?? ''} commit={commitSearch} />
-          <label className="flex items-center gap-2 text-sm">
-            <span className="sr-only sm:not-sr-only">Sort by</span>
-            <select
-              aria-label="Sort products"
-              value={params.get('sort') ?? 'discover'}
-              onChange={(event) => {
-                const next = new URLSearchParams(params);
-                next.set('sort', event.target.value);
-                update(next);
-              }}
-              className="min-h-12 max-w-full border border-control bg-white px-3 font-medium"
-            >
-              {sortOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {[
-            {
-              label: 'All Products',
-              value: '',
-            },
-            {
-              label: 'New Arrivals',
-              value: 'new',
-            },
-            {
-              label: 'Archive Picks',
-              value: 'archive',
-            },
-            {
-              label: 'In Stock',
-              value: 'stock',
-            },
-          ].map((option) => {
-            const selected =
-              option.value === 'stock'
-                ? params.get('inStock') === 'true'
-                : (params.get('quick') ?? '') === option.value;
-
-            return (
-              <button
-                key={option.label}
-                aria-pressed={selected}
-                className={`category-chip ${selected ? 'border-pine bg-pine text-white' : 'bg-white'}`}
-                onClick={() => {
-                  const next = new URLSearchParams(params);
-
-                  if (option.value === 'stock') {
-                    if (selected) {
-                      next.delete('inStock');
-                    } else {
-                      next.set('inStock', 'true');
-                    }
-                  } else if (option.value) {
-                    next.set('quick', option.value);
-                  } else {
-                    next.delete('quick');
-                  }
-
-                  update(next);
-                }}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
-        {ready && <ActiveFilterChips params={params} metadata={metadata} update={update} />}
-      </section>
-      <div className="mb-6 flex items-center justify-between border-t border-line pt-5">
-        <p role="status" className="text-sm">
-          <NumberFlow value={products.totalItems} /> pieces
-          {products.listStatus === 'loading' && (
-            <span className="ml-2 text-muted"> · Updating…</span>
-          )}
-        </p>
+      <section
+        aria-label="Shopping tools"
+        className="mb-5 flex flex-wrap items-center gap-3 border-y border-line py-3"
+      >
         <button
-          onClick={() => setDrawer(true)}
-          className="flex min-h-11 items-center gap-2 border border-control px-4 text-sm lg:hidden"
+          onClick={toggleFilters}
+          aria-pressed={showFilters}
+          className="flex min-h-11 items-center gap-2 rounded-lg border border-control bg-white px-4 text-sm font-medium hover:border-ink"
         >
-          <FiSliders /> Filters
+          <FiSliders aria-hidden="true" /> Filters
         </button>
+        <div className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
+          <ShopSearch query={params.get('q') ?? ''} commit={search} />
+        </div>
+        <div className="flex rounded-lg border border-control bg-white p-1 text-sm">
+          {[
+            { label: 'All', value: false },
+            { label: 'New arrivals', value: true },
+          ].map((option) => (
+            <button
+              key={option.label}
+              aria-pressed={newOnly === option.value}
+              onClick={() => showNew(option.value)}
+              className={`rounded-md px-3 py-1.5 font-medium transition-colors ${newOnly === option.value ? 'bg-pine text-white' : 'text-muted hover:text-ink'}`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <label className="relative ml-auto flex min-h-11 items-center rounded-lg border border-control bg-white text-sm hover:border-ink sm:ml-0">
+          <span className="pointer-events-none absolute left-4 text-muted">Sort</span>
+          <select
+            aria-label="Sort products"
+            value={params.get('sort') ?? 'discover'}
+            onChange={(event) => {
+              const next = new URLSearchParams(params);
+              next.set('sort', event.target.value);
+              update(next);
+            }}
+            className="min-h-11 cursor-pointer appearance-none bg-transparent py-2 pl-14 pr-10 font-medium text-ink outline-none"
+          >
+            {sortOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <FiChevronDown
+            className="pointer-events-none absolute right-4 text-muted"
+            aria-hidden="true"
+          />
+        </label>
+      </section>
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <h1 className="font-display text-xl font-medium tracking-tight sm:text-2xl">{title}</h1>
+        <p role="status" className="text-sm text-muted">
+          <NumberFlow value={products.totalItems} /> {products.totalItems === 1 ? 'item' : 'items'}
+          {products.listStatus === 'loading' && <span> · Updating…</span>}
+        </p>
+        {ready && <ActiveFilterChips params={params} metadata={metadata} update={update} />}
       </div>
-      <div className="shop-catalogue">
-        <aside aria-label="Product filters" className="hidden lg:block">
+      <div className={`grid gap-7 ${showFilters ? 'lg:grid-cols-[240px_minmax(0,1fr)]' : ''}`}>
+        <aside
+          aria-label="Product filters"
+          className={`card hidden self-start p-5 lg:sticky lg:top-24 ${showFilters ? 'lg:block' : ''}`}
+        >
+          <h2 className="mb-4 font-display text-lg font-medium">Filters</h2>
           {ready && (
             <FilterSidebar
               metadata={metadata}
@@ -264,7 +259,7 @@ export function ShopPage() {
         </aside>
         <section aria-label="Product results" className="min-w-0">
           {products.listError && (
-            <div role="alert" className="mb-6 border border-clay p-5">
+            <div role="alert" className="card mb-6 border-clay p-5">
               <p>{products.listError}</p>
               <button
                 onClick={() => setRetry((value) => value + 1)}
@@ -279,13 +274,15 @@ export function ShopPage() {
           ) : sorted.length ? (
             <ProductGrid products={sorted} loading={products.listStatus === 'loading'} />
           ) : products.listStatus === 'succeeded' ? (
-            <div className="border border-line px-6 py-16 text-center">
-              <h2 className="font-display text-2xl font-bold">A different trail, perhaps.</h2>
-              <p className="mt-3 text-sm text-muted">
-                No gear matches these choices. Try fewer filters or a different search.
-              </p>
+            <PageState
+              compact
+              state="missing"
+              title="A different trail, perhaps."
+              message="No gear matches these choices. Try fewer filters or a different search."
+              action={null}
+            >
               <button
-                className="button-secondary mt-6"
+                className="button-secondary"
                 onClick={() => {
                   update(new URLSearchParams());
                   if (!params.size) {
@@ -295,7 +292,7 @@ export function ShopPage() {
               >
                 Clear Filters
               </button>
-            </div>
+            </PageState>
           ) : null}
         </section>
       </div>
@@ -309,10 +306,6 @@ export function ShopPage() {
           update={update}
         />
       )}
-      <p className="mt-12 border-t border-line pt-5 text-xs leading-relaxed text-muted">
-        Fictional assessment store. Launch offers use catalogue reference prices. All ratings
-        shown here come from clearly labelled sample reviews.
-      </p>
     </section>
   );
 }

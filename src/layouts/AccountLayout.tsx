@@ -2,15 +2,15 @@ import { NavLink, Outlet, Link } from 'react-router-dom';
 
 export function AccountLayout() {
   const active = ({ isActive }: { isActive: boolean }) =>
-    `block whitespace-nowrap border-b-2 px-4 py-3 text-sm md:border-b-0 md:border-l-2 ${isActive ? 'border-ink bg-accent-light font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'}`;
+    `block whitespace-nowrap rounded-md px-4 py-2.5 text-sm ${isActive ? 'bg-pine font-semibold text-white' : 'text-muted hover:bg-accent-light hover:text-ink'}`;
 
   return (
     <div className="account-shell">
       <aside>
-        <p className="mb-5 px-4 text-sm font-semibold">Your account</p>
+        <p className="mb-4 hidden px-4 font-display text-lg font-bold md:block">Your account</p>
         <nav
           aria-label="Account navigation"
-          className="mb-8 flex overflow-x-auto border-b border-line md:mb-0 md:flex-col md:border-b-0"
+          className="mb-8 flex gap-1 overflow-x-auto md:mb-0 md:flex-col"
         >
           <NavLink to="/account/profile" className={active}>
             Profile
@@ -26,10 +26,10 @@ export function AccountLayout() {
           </NavLink>
         </nav>
         <Link
-          to="/"
+          to="/shop"
           className="ml-4 hidden text-sm text-muted underline md:inline-block md:mt-8"
         >
-          Back to the outside
+          Back to the shop
         </Link>
       </aside>
       <div className="min-w-0">

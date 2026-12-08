@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { FiChevronDown, FiMenu, FiUser, FiX, FiShoppingBag } from 'react-icons/fi';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { FiArrowUpRight, FiChevronDown, FiMenu, FiUser, FiX, FiShoppingBag } from 'react-icons/fi';
+import { ShopSearch } from './shop/ShopControls';
+import { RidgeMark } from './Illustrations';
 import { selectCartItemCount } from '../redux/slices/cart-slice';
 import { useCartDrawer } from './cart/CartDrawer';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -16,6 +18,7 @@ export function Navbar() {
   const user = useAppSelector((state) => state.auth.user);
   const dispatch = useAppDispatch();
   const location = useLocation();
+  const navigate = useNavigate();
   const header = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const shopLink = useRef<HTMLAnchorElement>(null);
@@ -29,6 +32,30 @@ export function Navbar() {
   useEffect(() => {
     void dispatch(fetchNavigation());
   }, [dispatch]);
+
+  // The header search drives the shop URL. Elsewhere it waits for Enter instead of
+  // navigating away while the visitor is still typing.
+  const onShop = location.pathname.startsWith('/shop');
+  const query = onShop ? (new URLSearchParams(location.search).get('q') ?? '') : '';
+  const commitSearch = useCallback(
+    (value: string, replace = false) => {
+      if (!onShop && replace) {
+        return;
+      }
+
+      const next = new URLSearchParams(onShop ? location.search : '');
+
+      if (value.trim()) {
+        next.set('q', value.trim());
+      } else {
+        next.delete('q');
+      }
+
+      const path = onShop ? location.pathname : '/shop';
+      navigate(`${path}${next.size ? `?${next}` : ''}`, { replace });
+    },
+    [onShop, location.pathname, location.search, navigate],
+  );
   useEffect(() => {
     setOpen(false);
     setMobile(false);
@@ -60,6 +87,9 @@ export function Navbar() {
       cancelClose();
     };
   }, [open, mobile]);
+  const featured = navigation.groups
+    .map((group) => group.categories[0]?.products[0])
+    .filter((product) => product !== undefined);
   const error = (
     <div className="p-6 text-sm">
       <p className="mb-3 text-muted">{navigation.error ?? 'Loading the collection…'}</p>
@@ -79,7 +109,7 @@ export function Navbar() {
   return (
     <header
       ref={header}
-      className="relative z-40 border-b border-line bg-canvas"
+      className="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur"
       onMouseLeave={() => {
         cancelClose();
         closeTimer.current = setTimeout(() => setOpen(false), 180);
@@ -91,24 +121,22 @@ export function Navbar() {
         }
       }}
     >
-      <div className="bg-ink px-5 py-2 text-center text-xs text-white">
-        <div className="mx-auto flex max-w-screen-2xl justify-center sm:justify-between">
-          <span>Wilderness, considered.</span>
-          <span className="hidden sm:block">
-            Fictional launch edit · 10–15% off reference prices
-          </span>
-        </div>
-      </div>
-      <div className="mx-auto flex min-h-24 max-w-screen-2xl items-center justify-between gap-5 px-5 lg:px-10">
-        <Link to="/" aria-label="WYLDERNESS home" className="flex items-center gap-2">
-          <img src="/brand/icon-flat.svg" alt="" className="h-9 w-10 brightness-0" />
-          <span className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+      <div className="mx-auto flex min-h-18 max-w-screen-2xl items-center gap-4 px-4 lg:gap-7 lg:px-10">
+        <Link to="/" aria-label="WYLDERNESS home" className="mr-auto flex items-center gap-2.5">
+          <RidgeMark className="h-7 w-8" strokeWidth={9} />
+          <span className="font-display text-lg font-extrabold tracking-tight sm:text-xl">
             WYLDERNESS
           </span>
         </Link>
+        <div
+          className={`hidden w-64 lg:w-80 ${onShop ? '' : 'md:block'}`}
+          onMouseEnter={() => setOpen(false)}
+        >
+          <ShopSearch query={query} commit={commitSearch} />
+        </div>
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-9 font-display text-sm font-semibold md:flex"
+          className="hidden items-center text-sm font-medium md:flex"
         >
           <div
             className="flex items-center"
@@ -136,59 +164,61 @@ export function Navbar() {
               Shop Gear
             </Link>
             <button
-              className="p-2"
+              className="p-1.5"
               aria-label={open ? 'Close Shop Gear menu' : 'Open Shop Gear menu'}
               aria-expanded={open}
               aria-controls="shop-mega-menu"
               onClick={() => setOpen(!open)}
             >
-              <FiChevronDown aria-hidden="true" />
+              <FiChevronDown
+                aria-hidden="true"
+                className={`transition-transform ${open ? 'rotate-180' : ''}`}
+              />
             </button>
           </div>
-          <Link to="/#offers" className="py-5" onMouseEnter={() => setOpen(false)}>
-            Launch offers
-          </Link>
-          <Link to="/checklist" className="py-5" onMouseEnter={() => setOpen(false)}>
-            Packing list
-          </Link>
-          <Link to="/#our-approach" className="py-5" onMouseEnter={() => setOpen(false)}>
-            Our approach
-          </Link>
         </nav>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={openCart}
-            aria-label={`Open bag, ${cartCount} items`}
-            className="flex min-h-11 items-center gap-2 text-sm"
-          >
-            <FiShoppingBag size={21} />
-            <span aria-live="polite">{cartCount}</span>
-          </button>
+        <button
+          onClick={openCart}
+          aria-label={`Open bag, ${cartCount} items`}
+          className="flex min-h-11 items-center gap-1.5 text-sm font-medium"
+        >
+          <FiShoppingBag size={19} aria-hidden="true" />
+          <span aria-live="polite">{cartCount}</span>
+        </button>
+        {user ? (
           <Link
-            to={user ? '/account/profile' : '/login'}
-            className="flex min-h-11 items-center gap-2 text-sm"
+            to="/account/profile"
+            aria-label="Your account"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-paper font-display text-sm font-bold uppercase text-pine ring-2 ring-pine ring-offset-2 ring-offset-canvas"
           >
-            <FiUser size={21} aria-hidden="true" />
-            <span className="hidden sm:inline">{user ? 'My account' : 'Sign in'}</span>
-            <span className="sr-only sm:hidden">Account</span>
+            {user.firstName.charAt(0)}
           </Link>
-          <button
-            ref={mobileToggle}
-            className="min-h-11 md:hidden"
-            aria-label={mobile ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={mobile}
-            aria-controls="mobile-navigation"
-            onClick={() => setMobile(!mobile)}
-          >
-            {mobile ? <FiX size={23} /> : <FiMenu size={23} />}
-          </button>
-        </div>
+        ) : (
+          <Link to="/login" className="flex min-h-11 items-center gap-2 text-sm font-medium">
+            <FiUser size={19} aria-hidden="true" className="sm:hidden" />
+            <span className="hidden sm:inline">Sign in</span>
+            <span className="sr-only sm:hidden">Sign in</span>
+          </Link>
+        )}
+        <button
+          ref={mobileToggle}
+          className="min-h-11 md:hidden"
+          aria-label={mobile ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={mobile}
+          aria-controls="mobile-navigation"
+          onClick={() => setMobile(!mobile)}
+        >
+          {mobile ? <FiX size={23} /> : <FiMenu size={23} />}
+        </button>
+      </div>
+      <div className={`px-4 pb-3 md:hidden ${onShop ? 'hidden' : ''}`}>
+        <ShopSearch query={query} commit={commitSearch} />
       </div>
       {open && (
         <div
           id="shop-mega-menu"
           ref={panel}
-          className="mega-menu absolute inset-x-0 top-full hidden border-b border-line bg-canvas shadow-lg md:block"
+          className="mega-menu absolute inset-x-0 top-full hidden border-b border-line bg-canvas shadow-[0_18px_40px_-24px_rgba(23,36,29,0.35)] md:block"
           onMouseEnter={cancelClose}
         >
           {navigation.status !== 'succeeded' ? (
@@ -196,50 +226,66 @@ export function Navbar() {
           ) : (
             <nav
               aria-label="Shop Gear collections"
-              className="mx-auto grid max-h-128 max-w-screen-2xl grid-cols-3 gap-8 overflow-y-auto px-8 py-7 lg:px-12"
+              className="mx-auto grid max-w-screen-2xl grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.3fr)] px-8 py-10 lg:px-12"
             >
-              {navigation.groups.map((group) => (
-                <div key={group.id}>
-                  <Link
-                    to={`/shop/${group.id}`}
-                    className="mb-3 block border-b border-line pb-3 font-display text-lg font-bold"
-                  >
-                    {group.name}
-                  </Link>
-                  <div className="space-y-2">
+              {navigation.groups.map((group, index) => (
+                <div key={group.id} className={index ? 'border-l border-line pl-8 pr-6' : 'pr-6'}>
+                  <p className="label-mono mb-4">
+                    0{index + 1} / {group.name}
+                  </p>
+                  <ul className="space-y-0.5">
                     {group.categories.map((category) => (
-                      <section
-                        key={category.id}
-                        className="group relative px-3 py-2 hover:bg-accent-light focus-within:bg-accent-light"
-                      >
+                      <li key={category.id}>
                         <Link
                           to={`/shop/${group.id}/${category.slug}`}
                           aria-label={`Shop ${category.name}`}
-                          className="absolute inset-0"
-                        />
-                        <h3 className="pointer-events-none relative mb-2 text-sm font-semibold group-hover:text-accent group-focus-within:text-accent">
+                          className="flex items-baseline justify-between gap-3 rounded-md px-2 py-1.5 -mx-2 font-display text-[15px] hover:bg-accent-light hover:text-pine"
+                        >
                           {category.name}
-                        </h3>
-                        <ul className="pointer-events-none relative space-y-2">
-                          {category.products.map((product) => (
-                            <li key={product.id}>
-                              <Link
-                                to={`/product/${product.slug}`}
-                                className="pointer-events-auto relative flex justify-between gap-3 text-sm text-muted hover:text-ink focus-visible:text-ink"
-                              >
-                                <span>{product.name}</span>
-                                <span className="shrink-0 text-xs">
-                                  {formatMoney(product.startingPriceMinor)}
-                                </span>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </section>
+                          <span className="text-xs text-muted">{category.products.length}</span>
+                        </Link>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
+                  <Link
+                    to={`/shop/${group.id}`}
+                    className="mt-5 inline-flex items-center gap-1.5 border-b border-ink pb-1 text-xs font-medium"
+                  >
+                    All {group.name.toLowerCase()} <FiArrowUpRight aria-hidden="true" />
+                  </Link>
                 </div>
               ))}
+              <div className="ml-4 grid grid-cols-[1fr_1fr] gap-5 border-l border-line pl-8">
+                <Link to="/shop" className="group relative overflow-hidden rounded-md">
+                  <img
+                    src="/editorial/mountains.jpg"
+                    alt=""
+                    className="h-full min-h-48 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute inset-0 bg-linear-to-t from-ink/70 to-transparent" />
+                  <span className="absolute bottom-3 left-3 text-sm font-medium text-white">
+                    All gear ↗
+                  </span>
+                </Link>
+                <div>
+                  <p className="label-mono mb-4">Featured</p>
+                  <ul className="space-y-3">
+                    {featured.map((product) => (
+                      <li key={product.id}>
+                        <Link
+                          to={`/product/${product.slug}`}
+                          className="block text-sm hover:text-pine"
+                        >
+                          <span className="block font-medium">{product.name}</span>
+                          <span className="text-xs text-muted">
+                            From {formatMoney(product.startingPriceMinor)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </nav>
           )}
         </div>
@@ -248,7 +294,7 @@ export function Navbar() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="max-h-128 overflow-y-auto border-t border-line px-5 py-5 md:hidden"
+          className="max-h-[75dvh] overflow-y-auto border-t border-line px-5 py-5 md:hidden"
         >
           <Link to="/shop" className="mb-4 block text-lg font-semibold">
             All Gear
@@ -288,12 +334,6 @@ export function Navbar() {
                   ))}
                 </details>
               ))}
-          <Link to="/#offers" className="block border-t border-line py-4">
-            Launch offers
-          </Link>
-          <Link to="/checklist" className="block border-t border-line py-4">
-            Packing list
-          </Link>
         </nav>
       )}
     </header>

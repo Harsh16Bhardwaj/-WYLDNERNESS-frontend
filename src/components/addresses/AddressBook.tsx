@@ -82,7 +82,7 @@ export function AddressBook({
         {items.map((address) => (
           <article
             key={address.id}
-            className={`border bg-white p-5 ${selectedId === address.id ? 'border-pine ring-1 ring-pine' : 'border-line'}`}
+            className={`rounded-lg border bg-white p-5 ${selectedId === address.id ? 'border-pine ring-1 ring-pine' : 'border-line'}`}
           >
             <div className="mb-4 flex items-center justify-between gap-4">
               {select ? (
@@ -102,7 +102,7 @@ export function AddressBook({
                 </p>
               )}
               {address.isDefault && (
-                <span className="bg-lichen/20 px-2 py-1 text-xs text-pine">Default</span>
+                <span className="rounded-full bg-lichen/20 px-2.5 py-1 text-xs text-pine">Default</span>
               )}
             </div>
             <AddressText address={address} />
@@ -147,7 +147,7 @@ export function AddressBook({
         ))}
       </div>
       <button
-        className="mt-5 flex min-h-12 items-center gap-2 border border-dashed border-pine px-5 text-sm font-semibold text-pine"
+        className="mt-4 flex min-h-11 items-center gap-2 rounded-lg border border-dashed border-pine px-5 text-sm font-semibold text-pine hover:bg-accent-light"
         disabled={status === 'loading' || mutationStatus === 'loading'}
         onClick={() => {
           setEditing(undefined);
